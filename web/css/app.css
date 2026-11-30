@@ -86,3 +86,5 @@ details p,details ol{font-size:15px;margin:.5em 0}code{font-size:14px;overflow-w
 .login input{background:#fafafa;color:#141414;border-color:#d6d4ce}
 .login .fld span{color:#5f5d58}
 .lerr{color:#b00020;font-weight:600;margin:0;min-height:1.2em}
+.dlg{border:0;border-radius:16px;padding:24px;width:min(400px,92vw);background:var(--panel);color:var(--ink);box-shadow:0 20px 50px #0005}
+.dlg::backdrop{background:#0008}.dlg form{display:grid;gap:12px}.dlg h2{font-size:28px}

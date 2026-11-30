@@ -508,6 +508,7 @@ function pConn(){const p=st.printer,on=conn.state==='on',tt=p.ttype||'printer';
 window.TarjaApp={
   async start(s,mode){store=s;$('#footMode').textContent=mode==='cloud'?'Modelos e etiquetas salvos na nuvem da empresa.':'Modo local: modelos e etiquetas ficam salvos neste navegador.';
     let d=null;try{d=await store.load()}catch(e){console.error(e);toast('Não consegui carregar os dados salvos. Confira a internet e recarregue.')}
+    if(d&&mode==='cloud'){if(d.empresa){const b=$('.top .brand p');b.textContent=d.empresa.nome+' · etiquetas de gôndola e ofertas';document.title='Tarja — '+d.empresa.nome}else toast('Este usuário ainda não está ligado a uma empresa. Fale com o suporte.')}
     applyData(d);baseline();renderAll();setSync('ok');connPing();
     if(document.fonts)Promise.all([500,600,700,800].map(w=>document.fonts.load(`${w} 40px "Barlow Condensed"`))).then(()=>{renderTpls();drawStage()}).catch(()=>{});
     setInterval(()=>{if(document.visibilityState==='visible'&&conn.state!=='on')connPing()},30000)},

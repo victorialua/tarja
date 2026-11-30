@@ -18,31 +18,27 @@ supabase/    schema.sql — tabelas e regras de segurança do banco
 
 ## Colocar no ar (uma vez só)
 
-### 1. Supabase (banco + login)
+### 1. Supabase (banco + login) — já configurado
 
-1. Crie uma conta em https://supabase.com e um **New project** (região São Paulo). Guarde a senha do banco.
-2. **SQL Editor → New query**: cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**.
-3. **Authentication → Sign In / Providers → Email**: deixe ligado, e **desligue "Allow new users to sign up"**
-   (assim ninguém cria conta sozinho).
-4. **Authentication → Users → Add user → Create new user**:
-   - e-mail: `loja@tarja.app` (o login vai ser só **`loja`**)
-   - senha: a senha da empresa
-   - marque **Auto Confirm User**
-5. **Project Settings → API**: copie **Project URL** e a chave **anon public**.
+Projeto **`tarja`** (região São Paulo), com o banco de [`supabase/schema.sql`](supabase/schema.sql) e
+a URL e a chave já em [`web/js/config.js`](web/js/config.js).
 
-### 2. Configurar o site
+- Cada login pertence a uma **empresa** e só vê os modelos e etiquetas dela.
+- Empresa cadastrada: **Graal Sem Limites** → login **`graal`** (e-mail interno `graal@tarja.app`).
+- Recomendado no painel do Supabase:
+  - **Authentication → Sign In / Providers → Email**: desligar **Allow new users to sign up**.
+  - **Authentication → Attack Protection**: ligar **Leaked password protection**.
 
-Edite [`web/js/config.js`](web/js/config.js):
+#### Novo cliente / novo login
+1. **Authentication → Users → Add user**: e-mail `usuario@tarja.app`, senha, marque **Auto Confirm User**.
+2. **SQL Editor**:
+   ```sql
+   insert into public.empresas (id, nome) values ('loja-x', 'Loja X');
+   insert into public.tarja_users (email, empresa_id) values ('usuario@tarja.app', 'loja-x');
+   ```
+O login entra no site digitando só `usuario`.
 
-```js
-supabaseUrl: 'https://SEU-PROJETO.supabase.co',
-supabaseAnonKey: 'eyJhbGciOi...',   // anon public
-userDomain: 'tarja.app',            // "loja" vira loja@tarja.app
-```
-
-Faça commit e push. (A chave *anon* pode ficar pública: sem login o banco não mostra nada.)
-
-### 3. Vercel (hospedagem)
+### 2. Vercel (hospedagem)
 
 1. Em https://vercel.com, entre com o GitHub → **Add New → Project** → importe `victorialua/tarja`.
 2. **Root Directory**: `web` · **Framework Preset**: Other · sem build command.
@@ -52,7 +48,7 @@ Faça commit e push. (A chave *anon* pode ficar pública: sem login o banco não
 > Se o endereço for diferente de `https://tarja.vercel.app`, coloque o endereço certo em
 > `connector/config.json` → `allowedOrigins` antes de instalar o conector.
 
-### 4. Computador da impressora
+### 3. Computador da impressora
 
 Siga [`connector/README.md`](connector/README.md): instalar Node.js LTS e dar dois cliques em `instalar.bat`.
 Depois, no site: aba **Impressora** → escolha a Elgin → **Imprimir etiqueta de teste**.
@@ -71,8 +67,7 @@ No driver da Elgin, deixe o tipo de mídia como **etiqueta com gap** e calibre a
 
 ## Trocar a senha
 
-Supabase → **Authentication → Users** → no usuário `loja@tarja.app` → **Reset password** / editar senha.
-Quem estiver logado continua até sair ou a sessão expirar.
+No site, botão **Senha** no topo (vale para todos que usam aquele login).
 
 ## Testar no próprio computador (sem login)
 
@@ -80,12 +75,12 @@ Quem estiver logado continua até sair ou a sessão expirar.
 cd web
 python -m http.server 8080
 ```
-Abra http://localhost:8080 — sem `config.js` preenchido, o Tarja roda em **modo local**
-(dados no navegador). Em qualquer outro endereço ele exige a configuração do Supabase.
+Abra http://localhost:8080 e entre com o login normal. Para testar sem login, deixe `supabaseUrl` vazio
+em `config.js`: em `localhost` o Tarja roda em **modo local** (dados só no navegador).
 
 ## Segurança
 
-- Sem cadastro aberto: só o usuário criado no Supabase entra.
+- Só logins cadastrados em `tarja_users` veem dados, e cada empresa só vê os seus.
 - Regras RLS: visitantes sem login não leem nem gravam nada (`supabase/schema.sql`).
 - O conector só escuta em `127.0.0.1`, recusa sites fora de `allowedOrigins`, bloqueia DNS rebinding e
   só envia para impressoras instaladas no computador ou IPs da rede local.

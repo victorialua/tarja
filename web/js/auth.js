@@ -8,7 +8,7 @@
 
   if (!C.supabaseUrl || !C.supabaseAnonKey) {
     if (isLocalHost) { // teste no próprio computador, sem login
-      show('app'); $('#logout').hidden = true;
+      show('app'); $('#logout').hidden = true; $('#pwBtn').hidden = true;
       window.TarjaApp.start(window.TarjaStore.localStore(), 'local');
     } else {
       show('login'); $('#loginForm').querySelector('button').disabled = true;
@@ -46,6 +46,23 @@
       else { $('#lp').value = ''; go(); }
     } catch (x) { err('Sem conexão com o servidor. Confira a internet.'); }
     finally { btn.disabled = false; btn.textContent = 'Entrar'; }
+  });
+
+  const dlg = $('#pwDlg');
+  $('#pwBtn').addEventListener('click', () => { $('#pw1').value = ''; $('#pw2').value = ''; $('#pwErr').textContent = ''; dlg.showModal(); $('#pw1').focus(); });
+  $('#pwCancel').addEventListener('click', () => dlg.close());
+  $('#pwForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const a = $('#pw1').value, b = $('#pw2').value, perr = $('#pwErr');
+    if (a.length < 8) return perr.textContent = 'Use pelo menos 8 caracteres.';
+    if (a !== b) return perr.textContent = 'As duas senhas não são iguais.';
+    const btn = $('#pwSave'); btn.disabled = true;
+    try {
+      const { error } = await sb.auth.updateUser({ password: a });
+      if (error) perr.textContent = /weak|pwned|leak/i.test(error.message) ? 'Essa senha é fraca ou já vazou na internet. Escolha outra.' : 'Não consegui trocar: ' + error.message;
+      else { dlg.close(); const t = $('#toast'); t.textContent = 'Senha trocada'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2500); }
+    } catch (x) { perr.textContent = 'Sem conexão com o servidor.'; }
+    finally { btn.disabled = false; }
   });
 
   $('#logout').addEventListener('click', async () => {

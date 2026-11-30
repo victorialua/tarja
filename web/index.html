@@ -20,7 +20,7 @@
 <div id="appRoot" hidden>
 <header class="top"><div class="in">
   <div class="brand"><h1 class="logo">Tarja</h1><p>Etiquetas de gôndola, ofertas e produtos</p></div>
-  <div class="hdr"><span id="sync" class="sync" aria-live="polite"></span><button class="chip" id="prnChip" type="button">Procurando impressora…</button><button class="btn sm out" id="logout" type="button">Sair</button></div>
+  <div class="hdr"><span id="sync" class="sync" aria-live="polite"></span><button class="chip" id="prnChip" type="button">Procurando impressora…</button><button class="btn sm out" id="pwBtn" type="button">Senha</button><button class="btn sm out" id="logout" type="button">Sair</button></div>
 </div></header>
 <main class="app">
   <nav class="tpls" id="tpls" aria-label="Modelos"></nav>
@@ -47,6 +47,14 @@
 </main>
 <footer class="footer">Tarja v2.0 · perfil Elgin L42 Pro Full · <span id="footMode"></span></footer>
 </div>
+<dialog id="pwDlg" class="dlg"><form id="pwForm" method="dialog">
+  <h2>Trocar senha</h2>
+  <p class="note">Vale para todos que usam este login. Avise a equipe da nova senha.</p>
+  <label class="fld"><span>Nova senha (mínimo 8 caracteres)</span><input id="pw1" type="password" autocomplete="new-password" minlength="8" required></label>
+  <label class="fld"><span>Repita a nova senha</span><input id="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+  <p id="pwErr" class="lerr" role="alert"></p>
+  <div class="row"><button class="btn pri" id="pwSave" type="submit" value="ok">Salvar senha</button><button class="btn" type="button" id="pwCancel">Cancelar</button></div>
+</form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/config.js"></script>
