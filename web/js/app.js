@@ -8,7 +8,7 @@ const PAPERS=[['Amarelo','#ffe14a'],['Branco','#fbfbf8'],['Rosa','#ffb6d0'],['Ve
 const TYPES={text:'Texto',price:'Preço',box:'Retângulo',line:'Linha',barcode:'Código de barras'};
 
 /* padrão "gôndola com destaque": produto em cima, quadro branco com preço normal, quadro preto com a oferta, código de barras e validade */
-const BASEF=[{k:'marca',l:'Marca'},{k:'nome',l:'Produto'},{k:'origem',l:'Linha 2 (origem/descrição)'},{k:'aviso',l:'Aviso legal'},{k:'codigo',l:'Código interno'},{k:'ref',l:'Referência / setor'}];
+const BASEF=[{k:'marca',l:'Marca'},{k:'nome',l:'Produto'},{k:'origem',l:'Linha 2 (origem / descrição)'},{k:'aviso',l:'Aviso legal'},{k:'codigo',l:'Código interno'},{k:'ref',l:'Referência / setor'}];
 const ENDF=[{k:'validade',l:'Válido até',t:'date'},{k:'ean',l:'Código de barras (EAN-13)'}];
 function padrao(id,name,o){
   const L='Quadro do preço normal',D='Quadro de destaque';
@@ -34,19 +34,19 @@ function padrao(id,name,o){
 }
 const DEF=[
 padrao('oferta2','Oferta na Nª unidade',{lPrice:'{{preco}}',r1:'{{desconto}}% DE DESCONTO',r2:'NA {{unidade_n}}ª UNIDADE*',rPrice:'{{preco2}}',
- fields:[{k:'preco',l:'Preço normal',t:'money'},{k:'unidade_n',l:'Desconto vale na unidade nº (2, 3, 4…)',t:'number'},{k:'desconto',l:'Desconto nessa unidade (%)',t:'number'},{k:'preco2',l:'Preço da unidade com desconto',t:'money',auto:{from:'preco',pct:'desconto'}}],
+ fields:[{k:'preco',l:'Preço normal',t:'money'},{k:'unidade_n',l:'Desconto na unidade nº',t:'number'},{k:'desconto',l:'Desconto (%)',t:'number'},{k:'preco2',l:'Preço com desconto',t:'money',auto:{from:'preco',pct:'desconto'}}],
  data:{marca:'TIKAL',nome:'VHO ALMA NEGRA TIKAL 750 ML',origem:'ARGENTINA',aviso:'VENDA PROIBIDA PARA MENORES DE 18 ANOS',codigo:'115992',ref:'521-5  -A',preco:'278,98',unidade_n:'2',desconto:'70',preco2:'83,69',validade:'2026-11-30',ean:'779120300001'}}),
 padrao('depor','De / Por',{lLabel:'DE',lPrice:'{{preco_de}}',strike:true,r1:'OFERTA',r2:'POR APENAS',rPrice:'{{preco_por}}',
  fields:[{k:'preco_de',l:'Preço "de"',t:'money'},{k:'preco_por',l:'Preço "por"',t:'money'}],
  data:{marca:'OLIVAL',nome:'AZEITE EXTRA VIRGEM 500 ML',origem:'PORTUGAL',codigo:'208431',ref:'310-2  -B',preco_de:'54,90',preco_por:'39,90',ean:'560000000123'}}),
 padrao('levepague','Leve X, pague Y',{lLabel:'UNIDADE',lPrice:'{{preco}}',r1:'LEVE {{leve}} PAGUE {{pague}}',r2:'CADA UNIDADE SAI POR*',rPrice:'{{preco_un}}',
- fields:[{k:'preco',l:'Preço da unidade',t:'money'},{k:'leve',l:'Leve (quantidade)',t:'number'},{k:'pague',l:'Pague (quantidade)',t:'number'},{k:'preco_un',l:'Preço por unidade na promoção',t:'money',auto:{from:'preco',num:'pague',den:'leve'}}],
+ fields:[{k:'preco',l:'Preço da unidade',t:'money'},{k:'leve',l:'Leve (quantidade)',t:'number'},{k:'pague',l:'Pague (quantidade)',t:'number'},{k:'preco_un',l:'Cada um sai por',t:'money',auto:{from:'preco',num:'pague',den:'leve'}}],
  data:{marca:'SERRANA',nome:'CERVEJA PILSEN LONG NECK 330 ML',aviso:'VENDA PROIBIDA PARA MENORES DE 18 ANOS',codigo:'550120',ref:'118-4  -A',preco:'6,99',leve:'3',pague:'2',ean:'789000000456'}}),
 padrao('atacado','Atacado a partir de N',{lLabel:'VAREJO',lPrice:'{{preco}}',r1:'ATACADO',r2:'A PARTIR DE {{qtd_min}} UNIDADES',rPrice:'{{preco_atacado}}',
- fields:[{k:'preco',l:'Preço varejo',t:'money'},{k:'qtd_min',l:'A partir de quantas unidades',t:'number'},{k:'preco_atacado',l:'Preço atacado',t:'money'}],
+ fields:[{k:'preco',l:'Preço varejo',t:'money'},{k:'qtd_min',l:'A partir de (unid.)',t:'number'},{k:'preco_atacado',l:'Preço atacado',t:'money'}],
  data:{marca:'FONTE CLARA',nome:'ÁGUA MINERAL SEM GÁS 1,5 L',codigo:'300077',ref:'402-1  -C',preco:'3,49',qtd_min:'6',preco_atacado:'2,79',ean:'789000000789'}}),
 padrao('clube','Preço clube / fidelidade',{lLabel:'PREÇO NORMAL',lPrice:'{{preco}}',r1:'EXCLUSIVO',r2:'{{clube}}',rPrice:'{{preco_clube}}',
- fields:[{k:'preco',l:'Preço normal',t:'money'},{k:'clube',l:'Nome do clube / programa'},{k:'preco_clube',l:'Preço para membros',t:'money'}],
+ fields:[{k:'preco',l:'Preço normal',t:'money'},{k:'clube',l:'Nome do clube'},{k:'preco_clube',l:'Preço do clube',t:'money'}],
  data:{marca:'GRÃO NOBRE',nome:'CAFÉ TORRADO E MOÍDO TRADICIONAL 500 G',codigo:'119045',ref:'205-3  -A',preco:'32,90',clube:'CLIENTE FIDELIDADE',preco_clube:'27,90',ean:'789000000111'}}),
 padrao('off','Desconto % (de/por)',{lLabel:'DE',lPrice:'{{preco}}',strike:true,r1:'{{desconto}}% OFF',r2:'POR',rPrice:'{{preco_final}}',
  fields:[{k:'preco',l:'Preço normal',t:'money'},{k:'desconto',l:'Desconto (%)',t:'number'},{k:'preco_final',l:'Preço com desconto',t:'money',auto:{from:'preco',pct:'desconto'}}],
@@ -117,6 +117,7 @@ const C=window.TARJA_CONFIG||{};
 let st={ver:4,app:'Tarja',saved:[],openSaved:null,tpls:clone(DEF),cur:'oferta2',paper:'#ffe14a',printer:{...PRN_DEF,ttype:'printer',pname:'',host:'',port:9100},tab:'dados',zoom:1,batch:'',useBatch:false};
 const PREFS='tarja.prefs.v1',LOCAL_KEYS=['cur','paper','tab','zoom','batch','useBatch','printer','openSaved'];
 try{const p=JSON.parse(localStorage.getItem(PREFS)||'null');if(p)for(const k of LOCAL_KEYS)if(k in p)st[k]=k==='printer'?{...st.printer,...p.printer}:p[k]}catch(e){}
+st.useBatch=false;
 let sel=null,hist=[],drag=null,K=4,saveT=0,DL=null;
 const T=()=>st.tpls.find(t=>t.id===st.cur)||st.tpls[0];
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{const p={};for(const k of LOCAL_KEYS)p[k]=st[k];localStorage.setItem(PREFS,JSON.stringify(p))}catch(e){}},250);scheduleSync()};
@@ -230,13 +231,14 @@ function drawStage(){
   if(fw>MAXW)o.warn.push(`Largura de impressão ${fw} mm passa de ${MAXW} mm — gire a saída 90°`);
   if(t.els.some(e=>e.x<0||e.y<0||e.x+e.w>t.w+.01||e.y+e.h>t.h+.01))o.warn.push('Há elementos fora da etiqueta');
   $('#warns').textContent=[...new Set(o.warn)].join(' · ');
-  paintConn();
+  paintConn();$('#tplName').textContent=t.name;
 }
 function renderTpls(){
-  const h=st.tpls.map(t=>`<button class="tp ${t.id===st.cur?'on':''}" data-id="${esc(t.id)}"><canvas data-th="${esc(t.id)}"></canvas><b>${esc(t.name)}</b><small>${t.w} × ${t.h} mm${t.builtIn?'':' · seu modelo'}</small></button>`).join('');
-  $('#tpls').innerHTML=h+'<button class="tp new" data-new="1">+ Modelo em branco</button>';
+  const row=t=>`<button class="tp ${t.id===st.cur?'on':''}" data-id="${esc(t.id)}"><canvas data-th="${esc(t.id)}"></canvas><span><b>${esc(t.name)}</b><small>${t.w} × ${t.h} mm${t.builtIn?'':' · seu'}</small></span></button>`;
+  const mine=st.tpls.filter(t=>!t.builtIn),base=st.tpls.filter(t=>t.builtIn);
+  $('#tpls').innerHTML=base.map(row).join('')+(mine.length?'<p class="tp-sec">Seus modelos</p>'+mine.map(row).join(''):'')+'<button class="tp new" data-new="1">+ Modelo em branco</button>';
   const dpr=devicePixelRatio||1;
-  for(const c of document.querySelectorAll('[data-th]')){const t=st.tpls.find(x=>x.id===c.dataset.th);const k=Math.min(150/t.w,64/t.h);
+  for(const c of document.querySelectorAll('[data-th]')){const t=st.tpls.find(x=>x.id===c.dataset.th);const k=Math.min(92/t.w,40/t.h);
     c.width=t.w*k*dpr;c.height=t.h*k*dpr;c.style.width=t.w*k+'px';c.style.height=t.h*k+'px';const x=c.getContext('2d');x.scale(dpr,dpr);
     paint(x,t,values(t),k,{print:false,paper:st.paper,dpmm:8,warn:[]});}
 }
@@ -245,18 +247,21 @@ function renderPapers(){$('#papers').innerHTML=PAPERS.map(([n,c])=>`<button clas
 /* ---------- painéis ---------- */
 const F=(l,attr,val,type='text',x='')=>`<label class="fld"><span>${l}</span><input ${attr} type="${type}" value="${esc(val)}" ${x}></label>`;
 const S=(l,attr,cur,opts)=>`<label class="fld"><span>${l}</span><select ${attr}>${opts.map(([v,n])=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
+const GROUPS=[['prod','Produto'],['preco','Preço e oferta'],['cod','Códigos'],['val','Validade'],['outros','Outros campos']];
+const fieldGroup=f=>['codigo','ref','ean'].includes(f.k)?'cod':f.t==='date'?'val':(f.t==='money'||f.t==='number')?'preco':'prod';
+const halfField=f=>f.t==='money'||f.t==='number'||f.t==='date'||['codigo','ref','unidade','volume','peso','cep'].includes(f.k);
 function pDados(t){
   const known=new Set(t.fields.map(f=>f.k)),v=values(t);
   const gs=[...new Set(t.els.map(e=>e.g).filter(Boolean))];
-  let h='<p class="note">Dados de exemplo — troque pelos seus. Deixe um campo vazio e a linha que depende dele some da etiqueta.</p>';
-  if(gs.length)h+=`<h3>Mostrar na etiqueta</h3><div class="g2">${gs.map(g=>`<label class="chk"><input type="checkbox" data-show="${esc(g)}" ${t.hide&&t.hide[g]?'':'checked'}> ${esc(g)}</label>`).join('')}</div><hr>`;
-  for(const f of t.fields){const auto=f.auto&&t.data[f.k+'__auto']!==false;
-    const type=f.t==='date'?'date':f.t==='number'?'number':'text';
-    h+=F(esc(f.l),`data-f="${f.k}" id="f_${f.k}"`,auto?v[f.k]:t.data[f.k]??'',type,(f.t==='money'?'inputmode="decimal"':'')+(auto?' readonly':''));
-    if(f.auto)h+=`<label class="chk"><input type="checkbox" data-auto="${f.k}" ${auto?'checked':''}> Calcular automaticamente</label>`;}
-  const extra=usedKeys(t).filter(k=>!known.has(k));
-  if(extra.length){h+='<h3>Outros campos</h3>';for(const k of extra)h+=F(esc(k),`data-f="${k}" id="f_${k}"`,t.data[k]??'')}
+  const open=st.saved.find(x=>x.id===st.openSaved&&x.tplId===t.id);
+  const fld=f=>{const auto=f.auto&&t.data[f.k+'__auto']!==false,type=f.t==='date'?'date':f.t==='number'?'number':'text';
+    return `<div class="fld ${halfField(f)?'half':''}"><label for="f_${f.k}">${esc(f.l)}</label><input data-f="${f.k}" id="f_${f.k}" type="${type}" value="${esc(auto?v[f.k]:t.data[f.k]??'')}" ${f.t==='money'?'inputmode="decimal"':''}${auto?' readonly':''}>${f.auto?`<label class="autot"><input type="checkbox" data-auto="${f.k}" ${auto?'checked':''}> calcular sozinho</label>`:''}</div>`};
+  const by={};for(const f of t.fields)(by[fieldGroup(f)]=by[fieldGroup(f)]||[]).push(f);
+  const extra=usedKeys(t).filter(k=>!known.has(k));if(extra.length)by.outros=extra.map(k=>({k,l:k}));
+  let h=`<div class="pn-h"><h2>${esc(t.name)}</h2><p class="note">${open?'Editando a etiqueta salva <b>'+esc(open.name)+'</b>.':'Campo vazio = a linha some da etiqueta.'}</p></div>`;
+  for(const [g,label] of GROUPS)if(by[g])h+=`<fieldset class="grp"><legend>${label}</legend><div class="grid2">${by[g].map(fld).join('')}</div></fieldset>`;
   if(!t.fields.length&&!extra.length)h+='<p class="note">Este modelo ainda não tem campos. Em Layout, use {{nome_do_campo}} no texto de um elemento e o campo aparece aqui.</p>';
+  if(gs.length)h+=`<fieldset class="grp"><legend>Mostrar na etiqueta</legend><div class="pills">${gs.map(g=>`<label class="pill"><input type="checkbox" data-show="${esc(g)}" ${t.hide&&t.hide[g]?'':'checked'}><span>${esc(g)}</span></label>`).join('')}</div></fieldset>`;
   return h;
 }
 function pLayout(t){
@@ -282,7 +287,7 @@ function pLayout(t){
 }
 function pPrn(){
   const p=st.printer,t=T(),dp=DPMM[p.dpi];
-  return pConn()+`<p class="note"><b>Elgin L42 Pro Full</b> — térmica direta e transferência, 203 dpi (300 opcional), até ${MAXW} mm de largura de impressão, entende ZPL/EPL/PPLA/PPLB automaticamente. Os arquivos saem com tamanho, resolução e mídia já configurados para ela.</p>
+  return `<div class="pg-h"><h1>Impressora</h1><p class="note">Configuração deste computador. Cada computador da loja guarda a sua.</p></div><div class="cols2"><section class="card">${pConn()}</section><section class="card"><h3>Configuração da etiqueta</h3><p class="note"><b>Elgin L42 Pro Full</b> — térmica direta e transferência, 203 dpi (300 opcional), até ${MAXW} mm de largura de impressão, entende ZPL/EPL/PPLA/PPLB automaticamente. Os arquivos saem com tamanho, resolução e mídia já configurados para ela.</p>
   <div class="g2">${S('Resolução','data-pr="dpi" data-num="1"',p.dpi,[[203,'203 dpi (padrão)'],[300,'300 dpi']])}${S('Tipo de mídia','data-pr="media"',p.media,[['gap','Etiqueta com gap'],['mark','Tarja preta'],['cont','Contínuo']])}</div>
   <div class="g2">${S('Método','data-pr="method"',p.method,[['D','Térmica direta'],['T','Com ribbon']])}${S('Velocidade','data-pr="speed" data-num="1"',p.speed,[[2,'2 pol/s'],[3,'3 pol/s'],[4,'4 pol/s (máx.)']])}</div>
   <label class="fld"><span>Temperatura (escuro): ${p.dark}</span><input data-pr="dark" data-num="1" type="range" min="0" max="30" value="${p.dark}" style="padding:0"></label>
@@ -294,23 +299,30 @@ function pPrn(){
   <li><b>PDF pelo driver (USB)</b>: em Impressoras → L42 → Preferências de impressão, crie o papel ${t.w} × ${t.h} mm e escolha o tipo de mídia. Abra o PDF e imprima na L42 em <i>Tamanho real</i>, sem margens.</li>
   <li><b>ZPL pelo USB</b> (mais nítido, sem diálogo): em Impressoras → L42 → Propriedades → Compartilhamento, compartilhe com o nome <code>ELGIN</code>. Depois, no Prompt de Comando da pasta do arquivo: <code>copy /b etiqueta-zpl.txt \\\\localhost\\ELGIN</code>.</li>
   <li>Ao trocar o rolo (inclusive de cor), calibre a impressora para ela reler o gap. A cor do papel não muda nada: o preto sai em qualquer papel térmico.</li></ol></details>
-  <label class="fld"><span>ZPL gerado</span><textarea id="zpl" readonly></textarea></label><button class="btn sm" data-act="zpl">Atualizar ZPL</button>`;
+  <details><summary>Ver o ZPL gerado</summary><textarea id="zpl" readonly></textarea><button class="btn sm" data-act="zpl">Atualizar ZPL</button></details></section></div>`;
 }
 function pLote(t){
   const rows=parseCSV(st.batch),n=rows.reduce((a,r)=>a+r.q,0);
-  return `<p class="note">Cole uma planilha (CSV com ; ou ,) com uma linha por produto. A primeira linha tem os nomes dos campos; a coluna <code>qtd</code> define as cópias de cada um.</p>
-  <textarea id="batch" rows="7" spellcheck="false" placeholder="nome;preco;qtd">${esc(st.batch)}</textarea>
-  <div class="row"><button class="btn sm" data-act="sample">Inserir cabeçalho deste modelo</button><label class="btn sm" style="display:inline-flex;align-items:center">Abrir .csv<input id="csvf" type="file" accept=".csv,.txt" hidden></label></div>
-  <label class="chk"><input type="checkbox" id="useBatch" ${st.useBatch?'checked':''}> Usar o lote nos botões PDF e ZPL</label>
-  <p class="note" id="bsum">${rows.length?`${rows.length} produto(s), ${n} etiqueta(s) no total.`:'Nenhuma linha válida ainda.'}</p>`;
+  const keys=[...new Set(rows.flatMap(r=>Object.keys(r.data)))].slice(0,4);
+  return `<div class="pg-h"><h1>Lote</h1><p class="note">Várias etiquetas do modelo <b>${esc(t.name)}</b> de uma vez, a partir de uma planilha.</p></div>
+  <div class="cols2"><section class="card"><h3>Planilha</h3>
+  <p class="note">Cole do Excel/Sheets ou abra um .csv. A primeira linha tem os nomes dos campos; a coluna <code>qtd</code> define as cópias de cada produto.</p>
+  <textarea id="batch" rows="12" spellcheck="false" placeholder="nome;preco;qtd">${esc(st.batch)}</textarea>
+  <div class="row"><button class="btn sm" data-act="sample">Inserir cabeçalho deste modelo</button><label class="btn sm linkbtn">Abrir .csv<input id="csvf" type="file" accept=".csv,.txt" hidden></label></div></section>
+  <section class="card"><h3>Resumo</h3><p class="big-n" id="bsum">${rows.length?`${rows.length} produto(s) · ${n} etiqueta(s)`:'Nenhuma linha válida ainda'}</p>
+  ${rows.length?`<div class="scroll"><table class="tbl"><thead><tr>${keys.map(k=>`<th>${esc(k)}</th>`).join('')}<th class="num">qtd</th></tr></thead><tbody>${rows.slice(0,30).map(r=>`<tr>${keys.map(k=>`<td>${esc(r.data[k]??'')}</td>`).join('')}<td class="num">${r.q}</td></tr>`).join('')}</tbody></table></div>${rows.length>30?`<p class="note">+ ${rows.length-30} linhas</p>`:''}`:''}
+  <div class="row"><button class="btn pri" data-act="lprint">Imprimir lote</button><button class="btn" data-act="lpdf">PDF do lote</button><button class="btn" data-act="lzpl">ZPL do lote</button></div></section></div>`;
 }
+const CRIAR=['dados','layout'];
 function renderPanel(){
-  const t=T();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));
-  $('#panel').innerHTML=st.tab==='dados'?pDados(t):st.tab==='layout'?pLayout(t):st.tab==='prn'?pPrn():st.tab==='lote'?pLote(t):pSalvas();
-  if(st.tab==='salvas')drawSvThumbs();
-  if(st.tab==='prn')$('#zpl').value=zplAll().slice(0,200000);
+  const t=T(),criar=CRIAR.includes(st.tab);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab||(b.dataset.tab==='dados'&&b.closest('.nav')&&criar)));
+  $('#work').hidden=!criar;$('#page').hidden=criar;
+  if(criar){$('#page').innerHTML='';$('#panel').innerHTML=st.tab==='dados'?pDados(t):pLayout(t)}
+  else{$('#panel').innerHTML='';$('#page').innerHTML=`<div class="page-in">${st.tab==='prn'?pPrn():st.tab==='lote'?pLote(t):pSalvas()}</div>`;
+    if(st.tab==='salvas')drawSvThumbs();if(st.tab==='prn')$('#zpl').value=zplAll().slice(0,200000)}
 }
-const renderAll=()=>{renderTpls();renderPapers();renderPanel();drawStage();$('#copies').value=st.printer.copies;$('#zoom').value=st.zoom};
+const renderAll=()=>{renderTpls();renderPapers();renderPanel();if(CRIAR.includes(st.tab))drawStage();$('#copies').value=st.printer.copies;$('#zoom').value=st.zoom};
 function syncProps(){const el=T().els[sel];if(!el)return;for(const i of document.querySelectorAll('[data-p]'))if(i!==document.activeElement&&i.type==='number')i.value=el[i.dataset.p]}
 function pushHist(){const t=T();hist.push(JSON.stringify({id:t.id,w:t.w,h:t.h,els:t.els}));if(hist.length>80)hist.shift()}
 function undo(){const s=hist.pop();if(!s)return toast('Nada para desfazer');const o=JSON.parse(s),t=st.tpls.find(x=>x.id===o.id);if(t){Object.assign(t,{w:o.w,h:o.h,els:o.els});st.cur=t.id}sel=null;renderAll();save()}
@@ -339,26 +351,24 @@ function storeSaved(name,asNew,auto){const t=T(),snap={tplId:t.id,data:clone(t.d
   st.openSaved=sv.id;save();return sv}
 function savedJobs(){return st.saved.filter(x=>pick.has(x.id)).map(x=>{const t=snapT(x);return t&&{t,v:values(t),q:Math.max(1,x.q|0)}}).filter(Boolean)}
 function pSalvas(){
-  const open=st.saved.find(x=>x.id===st.openSaved&&x.tplId===st.cur),t=T();
-  const list=[...st.saved].sort((a,b)=>b.at-a.at);
+  const list=[...st.saved].sort((a,b)=>(b.printedAt||b.at)-(a.printedAt||a.at));
   const tn=id=>(st.tpls.find(x=>x.id===id)||{name:'modelo excluído'}).name;
   const when=ms=>new Date(ms).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
-  return `<p class="note">Toda etiqueta baixada em PDF ou ZPL entra aqui sozinha. Você também pode salvar com um nome para achar depois.</p>
-  ${F(open?'Nome da etiqueta aberta':'Nome para salvar','id="svName"',open?open.name:svDefaultName(t))}
-  <div class="row">${open?'<button class="btn sm pri" data-act="svupd">Salvar alterações</button>':''}<button class="btn sm ${open?'':'pri'}" data-act="svnew">Salvar como nova</button></div><hr>
-  <label class="fld"><span>Buscar (${list.length} salvas)</span><input id="svq" type="search" placeholder="Produto, modelo…"></label>
-  <div class="svlist">${list.length?list.map(x=>`<div class="sv" data-name="${esc((x.name+' '+tn(x.tplId)).toLowerCase())}">
-   <input type="checkbox" data-pick="${esc(x.id)}" ${pick.has(x.id)?'checked':''} aria-label="Marcar ${esc(x.name)}" style="width:22px;min-height:22px">
-   <canvas data-svth="${esc(x.id)}"></canvas>
-   <div><b>${x.id===st.openSaved?'● ':''}${esc(x.name)}</b><small>${esc(tn(x.tplId))} · ${x.printedAt?'impressa '+when(x.printedAt):'salva '+when(x.at)}</small></div>
-   <div class="ops"><span>cópias</span><input type="number" min="1" max="999" value="${x.q||1}" data-svqty="${esc(x.id)}" aria-label="Cópias"><button class="btn sm" data-act="svopen" data-id="${esc(x.id)}">Abrir</button><button class="btn sm danger" data-act="svdel" data-id="${esc(x.id)}" aria-label="Excluir">✕</button></div></div>`).join(''):'<p class="note">Nenhuma etiqueta salva ainda.</p>'}</div>
-  <div class="row"><button class="btn sm" data-act="svall">Marcar todas</button><button class="btn sm" data-act="svnone">Desmarcar</button></div>
-  <p class="note" id="svsum">${pick.size} marcada(s). O número ao lado de cada uma é a quantidade de cópias.</p>
-  <div class="row"><button class="btn sm pri" data-act="svprint">Imprimir marcadas</button><button class="btn sm" data-act="svpdf">PDF das marcadas</button><button class="btn sm" data-act="svzpl">ZPL das marcadas</button></div><hr>
-  <h3>Backup</h3><p class="note">As etiquetas ficam guardadas neste navegador, neste computador. Faça backup de vez em quando para não perder nada se o navegador for limpo.</p>
-  <div class="row"><button class="btn sm" data-act="svexp">Baixar backup</button><label class="btn sm" style="display:inline-flex;align-items:center">Restaurar backup<input id="svimp" type="file" accept=".json" hidden></label></div>`}
-function drawSvThumbs(){const dpr=devicePixelRatio||1;for(const c of document.querySelectorAll('[data-svth]')){const sv=st.saved.find(x=>x.id===c.dataset.svth),t=sv&&snapT(sv);if(!t)continue;const k=Math.min(70/t.w,34/t.h);
-  c.width=t.w*k*dpr;c.height=t.h*k*dpr;c.style.width=t.w*k+'px';c.style.height=t.h*k+'px';const x=c.getContext('2d');x.scale(dpr,dpr);paint(x,t,values(t),k,{print:false,paper:st.paper,dpmm:8,warn:[]})}}
+  return `<div class="pg-h"><h1>Etiquetas salvas</h1><p class="note">Toda etiqueta impressa ou baixada entra aqui. Abra para mudar o preço, ou marque várias para imprimir juntas.</p></div>
+  <div class="toolbar"><input id="svq" type="search" placeholder="Buscar produto ou modelo (${list.length})" aria-label="Buscar">
+   <button class="btn sm" data-act="svall">Marcar todas</button><button class="btn sm" data-act="svnone">Desmarcar</button>
+   <span class="note" id="svsum">${pick.size} marcada(s)</span>
+   <span class="tb-r"><button class="btn pri" data-act="svprint">Imprimir marcadas</button><button class="btn sm" data-act="svpdf">PDF</button><button class="btn sm" data-act="svzpl">ZPL</button></span></div>
+  ${list.length?`<div class="cards">${list.map(x=>`<article class="svc ${pick.has(x.id)?'on':''} ${x.id===st.openSaved?'open':''}" data-name="${esc((x.name+' '+tn(x.tplId)).toLowerCase())}">
+   <label class="svthumb"><input type="checkbox" data-pick="${esc(x.id)}" ${pick.has(x.id)?'checked':''} aria-label="Marcar ${esc(x.name)}"><canvas data-svth="${esc(x.id)}"></canvas></label>
+   <textarea class="svname" rows="2" data-svname="${esc(x.id)}" aria-label="Nome da etiqueta">${esc(x.name)}</textarea>
+   <small>${esc(tn(x.tplId))} · ${x.printedAt?'impressa '+when(x.printedAt):'salva '+when(x.at)}</small>
+   <div class="ops"><label class="cp">cópias <input type="number" min="1" max="999" value="${x.q||1}" data-svqty="${esc(x.id)}"></label><button class="btn sm" data-act="svopen" data-id="${esc(x.id)}">Abrir</button><button class="btn sm danger" data-act="svdel" data-id="${esc(x.id)}">Excluir</button></div></article>`).join('')}</div>`
+  :'<div class="empty"><p><b>Nenhuma etiqueta salva ainda.</b></p><p class="note">Crie uma etiqueta e toque em Imprimir ou Salvar etiqueta: ela aparece aqui.</p></div>'}
+  <details class="card bk"><summary>Backup</summary><p class="note">Os dados ficam na nuvem da empresa; o backup é uma cópia extra em arquivo.</p>
+  <div class="row"><button class="btn sm" data-act="svexp">Baixar backup</button><label class="btn sm linkbtn">Restaurar backup<input id="svimp" type="file" accept=".json" hidden></label></div></details>`}
+function drawSvThumbs(){const dpr=devicePixelRatio||1;for(const c of document.querySelectorAll('[data-svth]')){const sv=st.saved.find(x=>x.id===c.dataset.svth),t=sv&&snapT(sv);if(!t)continue;const k=Math.min(300/t.w,110/t.h);
+  c.width=t.w*k*dpr;c.height=t.h*k*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);paint(x,t,values(t),k,{print:false,paper:st.paper,dpmm:8,warn:[]})}}
 function pdfOf(js){const rot=+st.printer.rot%180!==0,pages=[];for(const j of js){const r=raster(j.t,j.v),pg=pdfPage(r,rot?j.t.h:j.t.w,rot?j.t.w:j.t.h);for(let i=0;i<j.q&&pages.length<1000;i++)pages.push(pg)}return pdf(pages)}
 const zplOf=js=>js.map(j=>zplFor(raster(j.t,j.v),j.q)).join('');
 const cnt=n=>{let r='',h=Math.floor(n/20);while(h>0){const q=Math.min(h,20);r+=String.fromCharCode(102+q);h-=q}const m=n%20;if(m)r+=String.fromCharCode(70+m);return r};
@@ -407,16 +417,18 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
   const t=T(),el=sel!=null&&t.els[sel];if(!el)return;const s=e.shiftKey?2:.5,mv={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];
   if(mv){e.preventDefault();pushHist();el.x=Math.round((el.x+mv[0])*10)/10;el.y=Math.round((el.y+mv[1])*10)/10;drawStage();syncProps();save()}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();pushHist();t.els.splice(sel,1);sel=null;renderPanel();drawStage();save()}});
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){st.tab=b.dataset.tab;renderPanel();drawStage();save()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b){st.tab=b.dataset.tab;renderPanel();if(CRIAR.includes(st.tab))drawStage();save();window.scrollTo(0,0)}});
 $('#tpls').addEventListener('click',e=>{const b=e.target.closest('.tp');if(!b)return;
   if(b.dataset.new){const t={id:'c'+Date.now(),builtIn:false,name:'Novo modelo',w:60,h:40,fields:[],data:{titulo:'Título'},els:[{g:'Título',t:'text',x:3,y:3,w:54,h:8,s:5,wt:800,text:'{{titulo}}'}]};st.tpls.push(t);st.cur=t.id;st.tab='layout'}
   else st.cur=b.dataset.id;sel=null;hist=[];renderAll();save()});
 $('#papers').addEventListener('click',e=>{const b=e.target.closest('[data-paper]');if(b){st.paper=b.dataset.paper;renderPapers();renderTpls();drawStage();save()}});
 $('#zoom').addEventListener('input',e=>{st.zoom=+e.target.value;drawStage();save()});
 $('#copies').addEventListener('input',e=>{st.printer.copies=Math.max(1,parseInt(e.target.value)||1);save()});
-const panel=$('#panel');
-panel.addEventListener('focusin',e=>{if(e.target.matches('[data-p],[data-L]'))pushHist()});
-panel.addEventListener('input',e=>{const g=e.target,t=T(),d=g.dataset;
+let tplT=0;const renderTplsSoon=()=>{clearTimeout(tplT);tplT=setTimeout(renderTpls,400)};
+const panel=$('#panel'),ROOTS=[panel,$('#page')];
+for(const root of ROOTS){
+root.addEventListener('focusin',e=>{if(e.target.matches('[data-p],[data-L]'))pushHist()});
+root.addEventListener('input',e=>{const g=e.target,t=T(),d=g.dataset;
   const val=g.type==='checkbox'?g.checked:(g.type==='number'||g.type==='range'||d.num)?(parseFloat(g.value)||0):g.value;
   if(d.f!==undefined){t.data[d.f]=g.value;drawStage();const v=values(t);for(const f of t.fields)if(f.auto&&t.data[f.k+'__auto']!==false){const i=document.getElementById('f_'+f.k);if(i)i.value=v[f.k]}renderTplsSoon()}
   else if(d.show!==undefined){t.hide=t.hide||{};t.hide[d.show]=!g.checked;drawStage();renderTplsSoon()}
@@ -424,20 +436,20 @@ panel.addEventListener('input',e=>{const g=e.target,t=T(),d=g.dataset;
   else if(d.p){const el=t.els[sel];if(el){el[d.p]=val;drawStage();if(d.p==='text'){const b=panel.querySelector(`.els [data-i="${sel}"]`);if(b)b.textContent=(el.g||TYPES[el.t])+' · '+TYPES[el.t]+' · '+g.value}}}
   else if(d.L){if(d.L==='name')t.name=g.value;else if(val>0)t[d.L]=val;drawStage();renderTplsSoon()}
   else if(d.pr){st.printer[d.pr]=val;if(d.pr==='dark'||d.pr==='dpi'||d.pr==='ttype')renderPanel();paintConn();drawStage()}
-  else if(g.id==='batch'){st.batch=g.value;const rows=parseCSV(st.batch);$('#bsum').textContent=rows.length?`${rows.length} produto(s), ${rows.reduce((a,r)=>a+r.q,0)} etiqueta(s) no total.`:'Nenhuma linha válida ainda.'}
+  else if(g.id==='batch'){st.batch=g.value;clearTimeout(root._lt);root._lt=setTimeout(()=>{const a=document.activeElement,pos=a&&a.id==='batch'?[a.selectionStart,a.selectionEnd,a.scrollTop]:null;renderPanel();if(pos){const b=$('#batch');b.focus();b.setSelectionRange(pos[0],pos[1]);b.scrollTop=pos[2]}},700)}
   else if(g.id==='useBatch')st.useBatch=g.checked;
-  else if(g.id==='svq'){const q=g.value.toLowerCase().trim();for(const r of panel.querySelectorAll('.sv'))r.style.display=!q||r.dataset.name.includes(q)?'':'none';return}
-  else if(d.pick){g.checked?pick.add(d.pick):pick.delete(d.pick);$('#svsum').textContent=pick.size+' marcada(s). O número ao lado de cada uma é a quantidade de cópias.';return}
+  else if(g.id==='svq'){const q=g.value.toLowerCase().trim();for(const r of document.querySelectorAll('.svc'))r.style.display=!q||r.dataset.name.includes(q)?'':'none';return}
+  else if(d.svname){const sv=st.saved.find(x=>x.id===d.svname);if(sv)sv.name=g.value;}
+  else if(d.pick){g.checked?pick.add(d.pick):pick.delete(d.pick);g.closest('.svc').classList.toggle('on',g.checked);$('#svsum').textContent=pick.size+' marcada(s)';return}
   else if(d.svqty){const sv=st.saved.find(x=>x.id===d.svqty);if(sv)sv.q=Math.max(1,parseInt(g.value)||1)}
   else if(g.id==='svName')return;
   save()});
-panel.addEventListener('change',async e=>{if(e.target.id==='svimp'&&e.target.files[0]){try{const b=JSON.parse(await e.target.files[0].text());let n=0;
+root.addEventListener('change',async e=>{if(e.target.id==='svimp'&&e.target.files[0]){try{const b=JSON.parse(await e.target.files[0].text());let n=0;
     for(const t of b.tpls||[])if(!st.tpls.some(x=>x.id===t.id))st.tpls.push(t);
     for(const x of b.saved||[])if(x&&x.id&&x.tplId&&!st.saved.some(y=>y.id===x.id)){st.saved.push(x);n++}
     renderAll();save();toast(n+' etiqueta(s) restaurada(s)')}catch(err){toast('Arquivo de backup inválido')}return}
-  if(e.target.id==='csvf'&&e.target.files[0]){st.batch=await e.target.files[0].text();st.useBatch=true;renderPanel();save()}});
-let tplT=0;const renderTplsSoon=()=>{clearTimeout(tplT);tplT=setTimeout(renderTpls,400)};
-panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const t=T(),a=b.dataset.act;
+  if(e.target.id==='csvf'&&e.target.files[0]){st.batch=await e.target.files[0].text();renderPanel();save()}});
+root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const t=T(),a=b.dataset.act;
   if(a==='add'){pushHist();const W=t.w,H=t.h,ty=b.dataset.type;const base={text:{t:'text',x:2,y:2,w:Math.min(40,W-4),h:6,s:4,wt:700,text:'Texto'},price:{t:'price',x:2,y:2,w:Math.min(30,W-4),h:Math.min(12,H-4),s:12,cur:'R$',al:'center',text:'{{preco}}'},box:{t:'box',x:2,y:2,w:Math.min(20,W-4),h:Math.min(10,H-4),fill:true,stroke:.3},line:{t:'line',x:2,y:Math.round(H/2),w:W-4,h:0,thick:.3,dash:false},barcode:{t:'barcode',x:2,y:2,w:Math.min(34,W-4),h:Math.min(10,H-4),sym:'code128',hr:true,text:'123456'}}[ty];base.g=TYPES[ty]+' '+(t.els.filter(e=>e.t===ty).length+1);t.els.push(base);sel=t.els.length-1}
   else if(a==='sel')sel=+b.dataset.i;
   else if(a==='del'){pushHist();t.els.splice(sel,1);sel=null}
@@ -463,9 +475,15 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
   else if(a==='delt'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Toque de novo para excluir';return}st.tpls=st.tpls.filter(x=>x!==t);st.cur=st.tpls[0].id;sel=null;hist=[];renderAll();save();return}
   else if(a==='zpl'){$('#zpl').value=zplAll().slice(0,200000);return}
   else if(a==='sample'){const keys=[...new Set([...t.fields.filter(f=>!f.auto).map(f=>f.k),...usedKeys(t).filter(k=>!t.fields.some(f=>f.k===k&&f.auto))])];
-    st.batch=keys.concat('qtd').join(';')+'\n'+keys.map(k=>String(t.data[k]??'').replace(/;/g,',')).concat('1').join(';');st.useBatch=true;renderPanel();save();return}
-  renderPanel();drawStage();renderTplsSoon();save()});
+    st.batch=keys.concat('qtd').join(';')+'\n'+keys.map(k=>String(t.data[k]??'').replace(/;/g,',')).concat('1').join(';');renderPanel();save();return}
+  else if(a==='lprint'||a==='lpdf'||a==='lzpl'){const rows=parseCSV(st.batch);if(!rows.length)return toast('Cole a planilha primeiro');const js=rows.map(r=>({t,v:values(t,r.data),q:r.q}));
+    if(a==='lprint'){directPrint(zplOf(js),'Tarja - lote '+rows.length);return}return a==='lpdf'?saveFile(fname('pdf').replace('.pdf','-lote.pdf'),pdfOf(js)):saveFile(fname('zpl.txt').replace('.zpl.txt','-lote-zpl.txt'),zplOf(js))}
+  renderPanel();if(CRIAR.includes(st.tab))drawStage();renderTplsSoon();save()});
+}
 const autoSave=printed=>{if(!st.useBatch){const sv=storeSaved('',false,true);if(printed)sv.printedAt=Date.now();save();if(st.tab==='salvas')renderPanel()}};
+$('#bSave').addEventListener('click',()=>{const sv=storeSaved('',false);toast('Salva em Salvas: '+sv.name)});
+const setQ=n=>{st.printer.copies=Math.min(999,Math.max(1,n|0));$('#copies').value=st.printer.copies;save()};
+$('#qMinus').addEventListener('click',()=>setQ(st.printer.copies-1));$('#qPlus').addEventListener('click',()=>setQ(st.printer.copies+1));
 $('#bPrint').addEventListener('click',async()=>{const b=$('#bPrint');b.disabled=true;try{if(await directPrint(zplAll(),fname('zpl')))autoSave(true)}finally{b.disabled=false}});
 $('#bPdf').addEventListener('click',()=>{saveFile(fname('pdf'),pdfOf(jobs()));autoSave()});
 $('#bZpl').addEventListener('click',()=>{saveFile(fname('zpl.txt').replace('.zpl.txt','-zpl.txt'),zplAll());autoSave()});
@@ -498,11 +516,11 @@ async function directPrint(zpl,job){if(conn.state!=='on')await connPing();
 function testZpl(){const t=T(),p=st.printer,dp=DPMM[p.dpi],W=Math.round(t.w*dp),H=Math.round(t.h*dp),mn={gap:'Y',mark:'M',cont:'N'}[p.media];
   return `~SD${String(p.dark).padStart(2,'0')}\n^XA^CI28^MN${mn}^MT${p.method}^PW${W}^LL${H}^LH${Math.round(p.offX*dp)},${Math.round(p.offY*dp)}^FO0,0^GB${W},${H},${dp/2}^FS^FO${dp*3},${dp*3}^A0N,${dp*6},${dp*6}^FDTARJA OK^FS^FO${dp*3},${dp*11}^A0N,${dp*3},${dp*3}^FD${t.w} x ${t.h} mm - ${p.dpi} dpi^FS^XZ\n`}
 function pConn(){const p=st.printer,on=conn.state==='on',tt=p.ttype||'printer';
-  let h=`<h3>Impressão direta</h3><p class="note">${on?`Tarja Conector ativo neste computador${conn.info&&conn.info.version?' (v'+esc(conn.info.version)+')':''}.`:conn.state==='checking'?'Procurando o Tarja Conector…':'Tarja Conector não encontrado neste computador. Com ele instalado, o botão Imprimir manda a etiqueta direto para a Elgin, sem janela.'}</p>`;
+  let h=`<h3>Impressão direta</h3><p class="connst" data-s="${conn.state}">${on?`Tarja Conector ativo neste computador${conn.info&&conn.info.version?' (v'+esc(conn.info.version)+')':''}.`:conn.state==='checking'?'Procurando o Tarja Conector…':'Tarja Conector não encontrado neste computador. Com ele instalado, o botão Imprimir manda a etiqueta direto para a Elgin, sem janela.'}</p>`;
   h+=S('Enviar para','data-pr="ttype"',tt,[['printer','Impressora instalada (USB)'],['tcp','Impressora de rede (IP)']]);
   if(tt==='printer')h+=on?(conn.printers.length?S('Impressora','data-pr="pname"',p.pname||'',[['','— escolha —'],...conn.printers.map(x=>[x.name,x.name+(x.default?' (padrão)':'')])]):'<p class="note">Nenhuma impressora encontrada pelo conector. Confira se a Elgin está instalada no Windows.</p>'):'';
   else h+=`<div class="g2">${F('IP da impressora','data-pr="host"',p.host||'','text','placeholder="192.168.0.50" inputmode="decimal"')}${F('Porta','data-pr="port" data-num="1"',p.port||9100,'number')}</div>`;
-  h+=`<div class="row"><button class="btn sm" data-act="cping">Testar conexão</button><button class="btn sm" data-act="ctest">Imprimir etiqueta de teste</button>${C.connectorHelpUrl?`<a class="btn sm linkbtn" href="${esc(C.connectorHelpUrl)}" target="_blank" rel="noopener">Instalar o conector</a>`:''}</div><hr><h3>Configuração da etiqueta</h3>`;
+  h+=`<div class="row"><button class="btn sm" data-act="cping">Testar conexão</button><button class="btn sm" data-act="ctest">Imprimir etiqueta de teste</button>${C.connectorHelpUrl?`<a class="btn sm linkbtn" href="${esc(C.connectorHelpUrl)}" target="_blank" rel="noopener">Instalar o conector</a>`:''}</div>`;
   return h}
 /* ---------- início ---------- */
 function demoLabels(){const dpr=devicePixelRatio||1;for(const c of document.querySelectorAll('canvas[data-demo]')){const t=DEF.find(x=>x.id===c.dataset.demo);if(!t)continue;
@@ -510,9 +528,9 @@ function demoLabels(){const dpr=devicePixelRatio||1;for(const c of document.quer
   paint(x,t,values(t),k,{print:false,paper:c.dataset.demo==='depor'?'#fbfbf8':'#ffe14a',dpmm:8,warn:[]})}}
 window.TarjaApp={
   demo(){demoLabels();if(document.fonts)document.fonts.ready.then(()=>Promise.all([700,800].map(w=>document.fonts.load(`${w} 40px "Barlow Condensed"`)))).then(demoLabels).catch(()=>{})},
-  async start(s,mode){store=s;$('#footMode').textContent=mode==='cloud'?'Modelos e etiquetas salvos na nuvem da empresa.':'Modo local: modelos e etiquetas ficam salvos neste navegador.';
+  async start(s,mode){store=s;
     let d=null;try{d=await store.load()}catch(e){console.error(e);toast('Não consegui carregar os dados salvos. Confira a internet e recarregue.')}
-    if(d&&mode==='cloud'){if(d.empresa){const b=$('.top .brand p');b.textContent=d.empresa.nome+' · etiquetas de gôndola e ofertas';document.title='Tarja — '+d.empresa.nome}else toast('Este usuário ainda não está ligado a uma empresa. Fale com o suporte.')}
+    if(d&&mode==='cloud'){if(d.empresa){$('#empName').textContent=d.empresa.nome;document.title='Tarja — '+d.empresa.nome}else toast('Este usuário ainda não está ligado a uma empresa. Fale com o suporte.')}
     applyData(d);baseline();renderAll();setSync('ok');connPing();
     if(document.fonts)Promise.all([500,600,700,800].map(w=>document.fonts.load(`${w} 40px "Barlow Condensed"`))).then(()=>{renderTpls();drawStage()}).catch(()=>{});
     setInterval(()=>{if(document.visibilityState==='visible'&&conn.state!=='on')connPing()},30000)},

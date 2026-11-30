@@ -1,6 +1,7 @@
 {
   "port": 9123,
   "allowedOrigins": [
+    "https://tarja-web.vercel.app",
     "https://tarja.vercel.app",
     "http://localhost:*",
     "http://127.0.0.1:*",

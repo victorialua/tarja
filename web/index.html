@@ -26,35 +26,40 @@
     <p class="lg-foot">Tarja · etiquetas para varejo</p>
   </div>
 </section>
-<div id="appRoot" hidden>
-<header class="top"><div class="in">
-  <div class="brand"><h1 class="logo">Tarja</h1><p>Etiquetas de gôndola, ofertas e produtos</p></div>
-  <div class="hdr"><span id="sync" class="sync" aria-live="polite"></span><button class="chip" id="prnChip" type="button">Procurando impressora…</button><button class="btn sm out" id="pwBtn" type="button">Senha</button><button class="btn sm out" id="logout" type="button">Sair</button></div>
-</div></header>
-<main class="app">
-  <nav class="tpls" id="tpls" aria-label="Modelos"></nav>
-  <section class="stagewrap">
-    <div class="papers"><span>Papel (só visual):</span><span id="papers" class="row"></span>
-      <label class="zoom" style="margin-left:auto">Zoom <input id="zoom" type="range" min="0.5" max="2" step="0.1" value="1" style="width:110px;min-height:auto;padding:0"></label></div>
+<div id="appRoot" class="shell" hidden>
+<header class="bar">
+  <div class="bar-l"><span class="logo sm">Tarja</span><span class="emp" id="empName">Etiquetas</span></div>
+  <nav class="nav" aria-label="Seções">
+    <button data-tab="dados" type="button">Criar etiqueta</button><button data-tab="salvas" type="button">Salvas</button><button data-tab="lote" type="button">Lote</button><button data-tab="prn" type="button">Impressora</button>
+  </nav>
+  <div class="bar-r"><span id="sync" class="sync" aria-live="polite"></span><button class="chip" id="prnChip" type="button">Procurando impressora…</button><button class="btn ghost" id="pwBtn" type="button">Senha</button><button class="btn ghost" id="logout" type="button">Sair</button></div>
+</header>
+<main class="work" id="work">
+  <aside class="col tcol" aria-label="Modelos">
+    <h2 class="col-t">Modelos</h2>
+    <nav class="tpls" id="tpls"></nav>
+  </aside>
+  <section class="col bench">
+    <div class="benchbar">
+      <div class="bb-l"><b id="tplName"></b><span id="info"></span></div>
+      <div class="bb-r"><span class="papers"><span class="lbl">Papel</span><span id="papers" class="row"></span></span>
+      <label class="zoom"><span class="lbl">Zoom</span><input id="zoom" type="range" min="0.5" max="2" step="0.1" value="1"></label></div>
+    </div>
     <div id="stage"><canvas id="cv" width="10" height="10" aria-label="Pré-visualização da etiqueta"></canvas></div>
-    <div class="info"><span id="info"></span><span id="warns" class="warn"></span></div>
-    <div class="acts">
-      <button class="btn pri" id="bPrint">Imprimir</button>
-      <label class="zoom">Cópias <input id="copies" type="number" min="1" max="999" value="1" style="width:80px"></label>
-      <button class="btn dk" id="bPdf">PDF</button>
-      <button class="btn dk" id="bZpl">ZPL</button>
-      <button class="btn dk" id="bCopy">Copiar ZPL</button>
-      <button class="btn dk" id="bPng">PNG</button>
+    <div id="warns" class="warn" role="status"></div>
+    <div class="printbar">
+      <div class="qty" role="group" aria-label="Cópias"><button type="button" id="qMinus" aria-label="Menos uma cópia">−</button><input id="copies" type="number" min="1" max="999" value="1" aria-label="Cópias"><button type="button" id="qPlus" aria-label="Mais uma cópia">+</button><span>cópias</span></div>
+      <button class="btn pri big" id="bPrint" type="button">Imprimir</button>
+      <button class="btn dk" id="bSave" type="button">Salvar etiqueta</button>
+      <div class="dl"><span class="lbl">Baixar</span><button class="btn dk sm" id="bPdf" type="button">PDF</button><button class="btn dk sm" id="bZpl" type="button">ZPL</button><button class="btn dk sm" id="bCopy" type="button">Copiar ZPL</button><button class="btn dk sm" id="bPng" type="button">PNG</button></div>
     </div>
   </section>
-  <aside class="side">
-    <div class="tabs" role="tablist">
-      <button data-tab="dados">Dados</button><button data-tab="layout">Layout</button><button data-tab="prn">Impressora</button><button data-tab="lote">Lote</button><button data-tab="salvas">Salvas</button>
-    </div>
+  <aside class="col side">
+    <div class="seg" role="tablist"><button data-tab="dados" type="button">Dados</button><button data-tab="layout" type="button">Layout</button></div>
     <div id="panel"></div>
   </aside>
 </main>
-<footer class="footer">Tarja v2.0 · perfil Elgin L42 Pro Full · <span id="footMode"></span></footer>
+<section id="page" class="page" hidden></section>
 </div>
 <dialog id="pwDlg" class="dlg"><form id="pwForm" method="dialog">
   <h2>Trocar senha</h2>

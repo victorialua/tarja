@@ -12,7 +12,7 @@ Ele recebe a etiqueta do site do Tarja e manda **direto para a impressora**, sem
 1. Instale o **Node.js LTS**: https://nodejs.org/pt (avançar, avançar, concluir).
 2. Baixe esta pasta `connector` (no GitHub: botão **Code → Download ZIP**, depois extraia).
 3. Abra `config.json` e confira se o endereço do seu site está em `allowedOrigins`
-   (ex.: `"https://tarja.vercel.app"` — troque pelo endereço que a Vercel te deu, se for outro).
+   (ex.: `"https://tarja-web.vercel.app"` — troque pelo endereço que a Vercel te deu, se for outro).
 4. Dê dois cliques em **`instalar.bat`**.
    Vai abrir uma página dizendo **"Funcionando"** e listando as impressoras do Windows.
 

@@ -22,7 +22,7 @@ const IS_WIN = process.platform === 'win32';
 const DEFAULTS = {
   port: 9123,
   host: '127.0.0.1',
-  allowedOrigins: ['https://tarja.vercel.app', 'http://localhost:*', 'http://127.0.0.1:*', 'null'],
+  allowedOrigins: ['https://tarja-web.vercel.app', 'https://tarja.vercel.app', 'http://localhost:*', 'http://127.0.0.1:*', 'null'],
   maxBytes: 20 * 1024 * 1024
 };
 function loadConfig() {

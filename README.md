@@ -42,10 +42,10 @@ O login entra no site digitando só `usuario`.
 
 1. Em https://vercel.com, entre com o GitHub → **Add New → Project** → importe `victorialua/tarja`.
 2. **Root Directory**: `web` · **Framework Preset**: Other · sem build command.
-3. **Deploy**. Você recebe um endereço como `https://tarja.vercel.app`.
+3. **Deploy**. Você recebe um endereço como `https://tarja-web.vercel.app`.
 4. Todo push na branch `main` atualiza o site sozinho.
 
-> Se o endereço for diferente de `https://tarja.vercel.app`, coloque o endereço certo em
+> Se o endereço for diferente de `https://tarja-web.vercel.app`, coloque o endereço certo em
 > `connector/config.json` → `allowedOrigins` antes de instalar o conector.
 
 ### 3. Computador da impressora
