@@ -42,7 +42,7 @@
     const btn = e.submitter || $('#loginForm button'); btn.disabled = true; btn.textContent = 'Entrando…';
     try {
       const { error } = await sb.auth.signInWithPassword({ email, password: pw });
-      if (error) err(/fetch|network/i.test(error.message) ? 'Sem conexão com o servidor. Confira a internet.' : 'Usuário ou senha incorretos.');
+      if (error) err(/fetch|network/i.test(error.message) ? 'Sem conexão com o servidor. Confira a internet.' : /logins are disabled|provider_disabled/i.test(error.message + ' ' + (error.code || '')) ? 'O login por e-mail está desligado no Supabase (Authentication → Sign In / Providers → Email).' : 'Usuário ou senha incorretos.');
       else { $('#lp').value = ''; go(); }
     } catch (x) { err('Sem conexão com o servidor. Confira a internet.'); }
     finally { btn.disabled = false; btn.textContent = 'Entrar'; }
