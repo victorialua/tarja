@@ -2,7 +2,8 @@
 (async function () {
   const C = window.TARJA_CONFIG || {};
   const $ = s => document.querySelector(s);
-  const show = v => { $('#login').hidden = v !== 'login'; $('#appRoot').hidden = v !== 'app'; };
+  const show = v => { $('#login').hidden = v !== 'login'; $('#appRoot').hidden = v !== 'app'; if (v === 'login') window.TarjaApp.demo(); };
+  $('#lpShow').addEventListener('click', () => { const i = $('#lp'), s = i.type === 'password'; i.type = s ? 'text' : 'password'; $('#lpShow').textContent = s ? 'Ocultar' : 'Mostrar'; $('#lpShow').setAttribute('aria-label', s ? 'Ocultar senha' : 'Mostrar senha'); });
   const err = m => { $('#lerr').textContent = m || ''; };
   const isLocalHost = ['localhost', '127.0.0.1', ''].includes(location.hostname);
 

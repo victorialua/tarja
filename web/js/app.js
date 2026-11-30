@@ -505,7 +505,11 @@ function pConn(){const p=st.printer,on=conn.state==='on',tt=p.ttype||'printer';
   h+=`<div class="row"><button class="btn sm" data-act="cping">Testar conexão</button><button class="btn sm" data-act="ctest">Imprimir etiqueta de teste</button>${C.connectorHelpUrl?`<a class="btn sm linkbtn" href="${esc(C.connectorHelpUrl)}" target="_blank" rel="noopener">Instalar o conector</a>`:''}</div><hr><h3>Configuração da etiqueta</h3>`;
   return h}
 /* ---------- início ---------- */
+function demoLabels(){const dpr=devicePixelRatio||1;for(const c of document.querySelectorAll('canvas[data-demo]')){const t=DEF.find(x=>x.id===c.dataset.demo);if(!t)continue;
+  const W=520,k=W/t.w;c.width=Math.round(W*dpr);c.height=Math.round(t.h*k*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  paint(x,t,values(t),k,{print:false,paper:c.dataset.demo==='depor'?'#fbfbf8':'#ffe14a',dpmm:8,warn:[]})}}
 window.TarjaApp={
+  demo(){demoLabels();if(document.fonts)document.fonts.ready.then(()=>Promise.all([700,800].map(w=>document.fonts.load(`${w} 40px "Barlow Condensed"`)))).then(demoLabels).catch(()=>{})},
   async start(s,mode){store=s;$('#footMode').textContent=mode==='cloud'?'Modelos e etiquetas salvos na nuvem da empresa.':'Modo local: modelos e etiquetas ficam salvos neste navegador.';
     let d=null;try{d=await store.load()}catch(e){console.error(e);toast('Não consegui carregar os dados salvos. Confira a internet e recarregue.')}
     if(d&&mode==='cloud'){if(d.empresa){const b=$('.top .brand p');b.textContent=d.empresa.nome+' · etiquetas de gôndola e ofertas';document.title='Tarja — '+d.empresa.nome}else toast('Este usuário ainda não está ligado a uma empresa. Fale com o suporte.')}
