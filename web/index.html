@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarja — Etiquetas</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffd400'/%3E%3Crect x='10' y='22' width='44' height='20' rx='3' fill='%23141414'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
+<section id="login" class="loginwrap" hidden>
+  <form id="loginForm" class="login" autocomplete="on">
+    <h1 class="logo">Tarja</h1>
+    <p class="sub">Etiquetas de gôndola, ofertas e produtos</p>
+    <label class="fld"><span>Usuário</span><input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld"><span>Senha</span><input id="lp" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn pri" type="submit">Entrar</button>
+    <p id="lerr" class="lerr" role="alert"></p>
+  </form>
+</section>
+<div id="appRoot" hidden>
+<header class="top"><div class="in">
+  <div class="brand"><h1 class="logo">Tarja</h1><p>Etiquetas de gôndola, ofertas e produtos</p></div>
+  <div class="hdr"><span id="sync" class="sync" aria-live="polite"></span><button class="chip" id="prnChip" type="button">Procurando impressora…</button><button class="btn sm out" id="logout" type="button">Sair</button></div>
+</div></header>
+<main class="app">
+  <nav class="tpls" id="tpls" aria-label="Modelos"></nav>
+  <section class="stagewrap">
+    <div class="papers"><span>Papel (só visual):</span><span id="papers" class="row"></span>
+      <label class="zoom" style="margin-left:auto">Zoom <input id="zoom" type="range" min="0.5" max="2" step="0.1" value="1" style="width:110px;min-height:auto;padding:0"></label></div>
+    <div id="stage"><canvas id="cv" width="10" height="10" aria-label="Pré-visualização da etiqueta"></canvas></div>
+    <div class="info"><span id="info"></span><span id="warns" class="warn"></span></div>
+    <div class="acts">
+      <button class="btn pri" id="bPrint">Imprimir</button>
+      <label class="zoom">Cópias <input id="copies" type="number" min="1" max="999" value="1" style="width:80px"></label>
+      <button class="btn dk" id="bPdf">PDF</button>
+      <button class="btn dk" id="bZpl">ZPL</button>
+      <button class="btn dk" id="bCopy">Copiar ZPL</button>
+      <button class="btn dk" id="bPng">PNG</button>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button data-tab="dados">Dados</button><button data-tab="layout">Layout</button><button data-tab="prn">Impressora</button><button data-tab="lote">Lote</button><button data-tab="salvas">Salvas</button>
+    </div>
+    <div id="panel"></div>
+  </aside>
+</main>
+<footer class="footer">Tarja v2.0 · perfil Elgin L42 Pro Full · <span id="footMode"></span></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+<script src="js/auth.js"></script>
+</body></html>
