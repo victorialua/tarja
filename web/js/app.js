@@ -516,7 +516,7 @@ async function connPing(verbose){conn={...conn,state:'checking'};paintConn();
   catch(e){conn={state:'off',printers:[],info:null};if(verbose)toast('Tarja Conector não respondeu neste computador')}
   paintConn();if(st.tab==='prn')renderPanel()}
 function autoPick(){const p=st.printer;if(p.ttype==='tcp')return;if(p.pname&&conn.printers.some(x=>x.name===p.pname))return;
-  const m=conn.printers.find(x=>/elgin|l42|bematech|zebra|zpl/i.test(x.name+' '+(x.driver||'')))||conn.printers.find(x=>x.default);if(m){p.pname=m.name;save()}}
+  const tx=x=>x.name+' '+(x.driver||''),m=conn.printers.find(x=>/l42/i.test(tx(x)))||conn.printers.find(x=>/zebra|zpl|etiq|label|argox/i.test(tx(x)))||conn.printers.find(x=>/elgin|bematech/i.test(tx(x))&&!/i[0-9]|vox|nix|cupom|receipt|termic/i.test(tx(x)));if(m){p.pname=m.name;save()}}
 const target=()=>{const p=st.printer;return p.ttype==='tcp'?{type:'tcp',host:String(p.host||'').trim(),port:+p.port||9100}:{type:'printer',name:p.pname}};
 function paintConn(){const c=$('#prnChip');if(!c)return;const tg=target();c.dataset.s=conn.state;
   c.textContent=conn.state==='on'?((tg.name||tg.host)?`${tg.name||tg.host+':'+tg.port} · pronta`:'Conector ativo · escolha a impressora'):conn.state==='checking'?'Procurando impressora…':'Impressão direta desligada'}
@@ -537,7 +537,7 @@ function testZpl(){const t=T(),p=st.printer,dp=DPMM[p.dpi],W=Math.round(t.w*dp),
 function pConn(){const p=st.printer,on=conn.state==='on',tt=p.ttype||'printer';
   let h=`<h3>Impressão direta</h3><p class="connst" data-s="${conn.state}">${on?`Tarja Conector ativo neste computador${conn.info&&conn.info.version?' (v'+esc(conn.info.version)+')':''}.`:conn.state==='checking'?'Procurando o Tarja Conector…':'Tarja Conector não encontrado neste computador. Com ele instalado, o botão Imprimir manda a etiqueta direto para a Elgin, sem janela.'}</p>`;
   h+=S('Enviar para','data-pr="ttype"',tt,[['printer','Impressora instalada (USB)'],['tcp','Impressora de rede (IP)']]);
-  if(tt==='printer')h+=on?(conn.printers.length?S('Impressora','data-pr="pname"',p.pname||'',[['','— escolha —'],...conn.printers.map(x=>[x.name,x.name+(x.default?' (padrão)':'')])]):'<p class="note">Nenhuma impressora encontrada pelo conector. Confira se a Elgin está instalada no Windows.</p>'):'';
+  if(tt==='printer')h+=on?(conn.printers.length?S('Impressora','data-pr="pname"',p.pname||'',[['','— escolha —'],...conn.printers.map(x=>[x.name,x.name+(x.default?' (padrão)':'')+(x.port?' · porta '+x.port:'')+(x.offline?' · OFFLINE':'')])]):'<p class="note">Nenhuma impressora encontrada pelo conector. Confira se a Elgin está instalada no Windows.</p>'):'';
   else h+=`<div class="g2">${F('IP da impressora','data-pr="host"',p.host||'','text','placeholder="192.168.0.50" inputmode="decimal"')}${F('Porta','data-pr="port" data-num="1"',p.port||9100,'number')}</div>`;
   h+=`<div class="row"><button class="btn sm" data-act="cping">Testar conexão</button><button class="btn sm" data-act="ctest">Imprimir etiqueta de teste</button>${C.connectorHelpUrl?`<a class="btn sm linkbtn" href="${esc(C.connectorHelpUrl)}" target="_blank" rel="noopener">Instalar o conector</a>`:''}</div>`;
   const L=p.lang||'zpl';
