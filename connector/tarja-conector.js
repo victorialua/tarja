@@ -14,7 +14,7 @@ const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const DIR = __dirname;
 const IS_WIN = process.platform === 'win32';
 
@@ -175,7 +175,8 @@ const server = http.createServer(async (req, res) => {
       try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { return send(res, 400, { ok: false, error: 'Pedido inválido' }, origin); }
       const data = body && body.data, tg = (body && body.target) || {};
       if (typeof data !== 'string' || !data.length) return send(res, 400, { ok: false, error: 'Nada para imprimir' }, origin);
-      const buf = Buffer.from(data, 'utf8'), t0 = Date.now();
+      const buf = Buffer.from(data, body.encoding === 'base64' ? 'base64' : 'utf8'), t0 = Date.now();
+      if (!buf.length) return send(res, 400, { ok: false, error: 'Nada para imprimir' }, origin);
       if (tg.type === 'tcp') await printToTcp(String(tg.host || '').trim(), parseInt(tg.port, 10) || 9100, buf);
       else if (tg.type === 'printer' && tg.name) await printToPrinter(String(tg.name), buf, body.job);
       else return send(res, 400, { ok: false, error: 'Escolha a impressora' }, origin);

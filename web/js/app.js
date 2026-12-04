@@ -110,7 +110,7 @@ padrao('off','Desconto % (de/por)',{lLabel:'DE',lPrice:'{{preco}}',strike:true,r
  {t:'text',x:6,y:136,w:88,h:6,s:4.6,wt:700,text:'PESO {{peso}}'}]}
 ];
 for(const t of DEF)t.els.forEach(e=>{if(!e.g){const m=/\{\{(\w+)\}\}/.exec(e.text||'');const f=m&&t.fields.find(x=>x.k===m[1]);e.g=f?f.l:e.t==='box'?'Quadro':e.t==='line'?'Linha':TYPES[e.t]}});
-const PRN_DEF={dpi:203,media:'gap',gap:3,method:'D',dark:15,speed:3,rot:0,offX:0,offY:0,copies:1,acs:false};
+const PRN_DEF={lang:'zpl',dpi:203,media:'gap',gap:3,method:'D',dark:15,speed:3,rot:0,offX:0,offY:0,copies:1,acs:false};
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 const C=window.TARJA_CONFIG||{};
@@ -287,7 +287,7 @@ function pLayout(t){
 }
 function pPrn(){
   const p=st.printer,t=T(),dp=DPMM[p.dpi];
-  return `<div class="pg-h"><h1>Impressora</h1><p class="note">Configuração deste computador. Cada computador da loja guarda a sua.</p></div><div class="cols2"><section class="card">${pConn()}</section><section class="card"><h3>Configuração da etiqueta</h3><p class="note"><b>Elgin L42 Pro Full</b> — térmica direta e transferência, 203 dpi (300 opcional), até ${MAXW} mm de largura de impressão, entende ZPL/EPL/PPLA/PPLB automaticamente. Os arquivos saem com tamanho, resolução e mídia já configurados para ela.</p>
+  return `<div class="pg-h"><h1>Impressora</h1><p class="note">Configuração deste computador. Cada computador da loja guarda a sua.</p></div><div class="cols2"><section class="card">${pConn()}</section><section class="card"><h3>Configuração da etiqueta</h3><p class="note"><b>Elgin L42 Pro Full</b> — térmica direta e transferência, 203 dpi (300 opcional), até ${MAXW} mm de largura de impressão, imprime em ZPL (PPLZ), EPL (PPLB) ou PPLA, conforme a emulação configurada nela. Os arquivos saem com tamanho, resolução e mídia já configurados para ela.</p>
   <div class="g2">${S('Resolução','data-pr="dpi" data-num="1"',p.dpi,[[203,'203 dpi (padrão)'],[300,'300 dpi']])}${S('Tipo de mídia','data-pr="media"',p.media,[['gap','Etiqueta com gap'],['mark','Tarja preta'],['cont','Contínuo']])}</div>
   <div class="g2">${S('Método','data-pr="method"',p.method,[['D','Térmica direta'],['T','Com ribbon']])}${S('Velocidade','data-pr="speed" data-num="1"',p.speed,[[2,'2 pol/s'],[3,'3 pol/s'],[4,'4 pol/s (máx.)']])}</div>
   <label class="fld"><span>Temperatura (escuro): ${p.dark}</span><input data-pr="dark" data-num="1" type="range" min="0" max="30" value="${p.dark}" style="padding:0"></label>
@@ -371,6 +371,16 @@ function drawSvThumbs(){const dpr=devicePixelRatio||1;for(const c of document.qu
   c.width=t.w*k*dpr;c.height=t.h*k*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);paint(x,t,values(t),k,{print:false,paper:st.paper,dpmm:8,warn:[]})}}
 function pdfOf(js){const rot=+st.printer.rot%180!==0,pages=[];for(const j of js){const r=raster(j.t,j.v),pg=pdfPage(r,rot?j.t.h:j.t.w,rot?j.t.w:j.t.h);for(let i=0;i<j.q&&pages.length<1000;i++)pages.push(pg)}return pdf(pages)}
 const zplOf=js=>js.map(j=>zplFor(raster(j.t,j.v),j.q)).join('');
+/* EPL2 (PPLB): imagem binária com GW — bit 0 = preto */
+function eplFor(r,q){const p=st.printer,dp=DPMM[p.dpi],bpr=Math.ceil(r.W/8);
+  const gap=Math.round((+p.gap||3)*dp),Q=p.media==='mark'?`Q${r.H},B${gap}`:p.media==='cont'?`Q${r.H},0`:`Q${r.H},${gap}`;
+  const head=`\r\nN\r\nq${r.W}\r\n${Q}\r\nD${Math.min(15,Math.round(p.dark/2))}\r\nS${Math.min(4,Math.max(1,p.speed|0))}\r\nR${Math.round(p.offX*dp)},${Math.round(p.offY*dp)}\r\nZT\r\nGW0,0,${bpr},${r.H},`;
+  const img=new Uint8Array(bpr*r.H).fill(255);for(let y=0;y<r.H;y++)for(let x=0;x<r.W;x++)if(r.bl[y*r.W+x])img[y*bpr+(x>>3)]&=~(128>>(x&7));
+  const tail=`\r\nP${q}\r\n`,a=new TextEncoder().encode(head),c=new TextEncoder().encode(tail),out=new Uint8Array(a.length+img.length+c.length);
+  out.set(a,0);out.set(img,a.length);out.set(c,a.length+img.length);return out}
+const joinBytes=list=>{const n=list.reduce((s,x)=>s+x.length,0),o=new Uint8Array(n);let i=0;for(const x of list){o.set(x,i);i+=x.length}return o};
+const printOf=js=>st.printer.lang==='epl'?joinBytes(js.map(j=>eplFor(raster(j.t,j.v),j.q))):zplOf(js);
+const printAll=()=>printOf(jobs());
 const cnt=n=>{let r='',h=Math.floor(n/20);while(h>0){const q=Math.min(h,20);r+=String.fromCharCode(102+q);h-=q}const m=n%20;if(m)r+=String.fromCharCode(70+m);return r};
 function acs(hex){if(/^0+$/.test(hex))return ',';if(/^F+$/.test(hex))return '!';let s=hex,tr='';const m=s.match(/0{2,}$/);if(m){s=s.slice(0,-m[0].length);tr=','}
   let o='';for(let i=0;i<s.length;){let j=i;while(j<s.length&&s[j]===s[i])j++;o+=(j-i>1?cnt(j-i):'')+s[i];i=j}return o+tr}
@@ -464,9 +474,11 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)r
   else if(a==='svall'){st.saved.forEach(x=>pick.add(x.id))}
   else if(a==='svnone'){pick.clear()}
   else if(a==='svprint'){const js=savedJobs();if(!js.length)return toast('Marque pelo menos uma etiqueta');
-    directPrint(zplOf(js),'Tarja - '+js.length+' etiquetas').then(ok=>{if(ok){const now=Date.now();st.saved.forEach(x=>{if(pick.has(x.id))x.printedAt=now});save()}});return}
+    directPrint(printOf(js),'Tarja - '+js.length+' etiquetas').then(ok=>{if(ok){const now=Date.now();st.saved.forEach(x=>{if(pick.has(x.id))x.printedAt=now});save()}});return}
   else if(a==='cping'){connPing(true);return}
-  else if(a==='ctest'){directPrint(testZpl(),'Tarja - teste');return}
+  else if(a==='ctest'){directPrint(st.printer.lang==='epl'?testEpl():testZpl(),'Tarja - teste');return}
+  else if(a==='tlang'){const L=b.dataset.lang;directPrint(L==='zpl'?testZpl():L==='epl'?testEpl():testPpla(),'Tarja - teste '+L).then(ok=>{if(ok)toast('Teste '+L.toUpperCase()+' enviado. Se sair impresso, escolha essa linguagem.')});return}
+  else if(a==='setlang'){st.printer.lang=b.dataset.lang;save();renderPanel();toast('Linguagem: '+(st.printer.lang==='epl'?'EPL (PPLB)':'ZPL (PPLZ)'));return}
   else if(a==='svpdf'||a==='svzpl'){const js=savedJobs();if(!js.length)return toast('Marque pelo menos uma etiqueta');
     return a==='svpdf'?saveFile('tarja-etiquetas-salvas.pdf',pdfOf(js)):saveFile('tarja-etiquetas-salvas-zpl.txt',zplOf(js))}
   else if(a==='svexp'){const d=new Date().toISOString().slice(0,10);return saveFile(`tarja-backup-${d}.json`,JSON.stringify({app:'Tarja',ver:st.ver,saved:st.saved,tpls:st.tpls.filter(x=>!x.builtIn),printer:st.printer},null,1))}
@@ -477,14 +489,14 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)r
   else if(a==='sample'){const keys=[...new Set([...t.fields.filter(f=>!f.auto).map(f=>f.k),...usedKeys(t).filter(k=>!t.fields.some(f=>f.k===k&&f.auto))])];
     st.batch=keys.concat('qtd').join(';')+'\n'+keys.map(k=>String(t.data[k]??'').replace(/;/g,',')).concat('1').join(';');renderPanel();save();return}
   else if(a==='lprint'||a==='lpdf'||a==='lzpl'){const rows=parseCSV(st.batch);if(!rows.length)return toast('Cole a planilha primeiro');const js=rows.map(r=>({t,v:values(t,r.data),q:r.q}));
-    if(a==='lprint'){directPrint(zplOf(js),'Tarja - lote '+rows.length);return}return a==='lpdf'?saveFile(fname('pdf').replace('.pdf','-lote.pdf'),pdfOf(js)):saveFile(fname('zpl.txt').replace('.zpl.txt','-lote-zpl.txt'),zplOf(js))}
+    if(a==='lprint'){directPrint(printOf(js),'Tarja - lote '+rows.length);return}return a==='lpdf'?saveFile(fname('pdf').replace('.pdf','-lote.pdf'),pdfOf(js)):saveFile(fname('zpl.txt').replace('.zpl.txt','-lote-zpl.txt'),zplOf(js))}
   renderPanel();if(CRIAR.includes(st.tab))drawStage();renderTplsSoon();save()});
 }
 const autoSave=printed=>{if(!st.useBatch){const sv=storeSaved('',false,true);if(printed)sv.printedAt=Date.now();save();if(st.tab==='salvas')renderPanel()}};
 $('#bSave').addEventListener('click',()=>{const sv=storeSaved('',false);toast('Salva em Salvas: '+sv.name)});
 const setQ=n=>{st.printer.copies=Math.min(999,Math.max(1,n|0));$('#copies').value=st.printer.copies;save()};
 $('#qMinus').addEventListener('click',()=>setQ(st.printer.copies-1));$('#qPlus').addEventListener('click',()=>setQ(st.printer.copies+1));
-$('#bPrint').addEventListener('click',async()=>{const b=$('#bPrint');b.disabled=true;try{if(await directPrint(zplAll(),fname('zpl')))autoSave(true)}finally{b.disabled=false}});
+$('#bPrint').addEventListener('click',async()=>{const b=$('#bPrint');b.disabled=true;try{if(await directPrint(printAll(),fname('zpl')))autoSave(true)}finally{b.disabled=false}});
 $('#bPdf').addEventListener('click',()=>{saveFile(fname('pdf'),pdfOf(jobs()));autoSave()});
 $('#bZpl').addEventListener('click',()=>{saveFile(fname('zpl.txt').replace('.zpl.txt','-zpl.txt'),zplAll());autoSave()});
 $('#bCopy').addEventListener('click',async()=>{const z=zplAll();autoSave();try{await navigator.clipboard.writeText(z);toast('ZPL copiado ('+Math.round(z.length/1024)+' KB)')}catch(e){st.tab='prn';renderPanel();const ta=$('#zpl');ta.focus();ta.select();toast('Selecionei o ZPL na aba Impressora — copie de lá')}});
@@ -508,19 +520,31 @@ function autoPick(){const p=st.printer;if(p.ttype==='tcp')return;if(p.pname&&con
 const target=()=>{const p=st.printer;return p.ttype==='tcp'?{type:'tcp',host:String(p.host||'').trim(),port:+p.port||9100}:{type:'printer',name:p.pname}};
 function paintConn(){const c=$('#prnChip');if(!c)return;const tg=target();c.dataset.s=conn.state;
   c.textContent=conn.state==='on'?((tg.name||tg.host)?`${tg.name||tg.host+':'+tg.port} · pronta`:'Conector ativo · escolha a impressora'):conn.state==='checking'?'Procurando impressora…':'Impressão direta desligada'}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const verOk=(v,min)=>{const a=String(v||'0').split('.').map(Number),b=min.split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)!==b[i])return (a[i]||0)>b[i]}return true};
 async function directPrint(zpl,job){if(conn.state!=='on')await connPing();
   if(conn.state!=='on'){toast('Tarja Conector não encontrado. Abra a aba Impressora para instalar ou use o PDF.');st.tab='prn';renderPanel();return false}
   const tg=target();if(tg.type==='printer'&&!tg.name||tg.type==='tcp'&&!tg.host){toast('Escolha a impressora na aba Impressora');st.tab='prn';renderPanel();return false}
-  try{const j=await cfetch('/print',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:tg,data:zpl,job:job||'Tarja'})},60000);toast('Enviado para '+(tg.name||tg.host));return true}
+  const bin=zpl instanceof Uint8Array;
+  if(bin&&!verOk(conn.info&&conn.info.version,'1.1.0')){toast('Para imprimir em EPL, atualize o Tarja Conector (rode o instalar.bat novo).');return false}
+  try{const j=await cfetch('/print',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:tg,data:bin?b64(zpl):zpl,encoding:bin?'base64':'utf8',job:job||'Tarja'})},60000);toast('Enviado para '+(tg.name||tg.host));return true}
   catch(e){toast('Não imprimiu: '+e.message);return false}}
+function testEpl(){const t=T(),p=st.printer,dp=DPMM[p.dpi],W=Math.round(t.w*dp),H=Math.round(t.h*dp),gap=Math.round((+p.gap||3)*dp);
+  return `\r\nN\r\nq${W}\r\nQ${H},${p.media==='mark'?'B'+gap:p.media==='cont'?0:gap}\r\nD${Math.min(15,Math.round(p.dark/2))}\r\nZT\r\nX4,4,4,${W-4},${H-4}\r\nA${dp*3},${dp*3},0,4,2,2,N,"TARJA EPL OK"\r\nA${dp*3},${dp*14},0,3,1,1,N,"${t.w} x ${t.h} mm"\r\nP1\r\n`}
+function testPpla(){return '\x02L\r\nD11\r\nH15\r\n141100000300030TARJA PPLA OK\r\nE\r\n'}
 function testZpl(){const t=T(),p=st.printer,dp=DPMM[p.dpi],W=Math.round(t.w*dp),H=Math.round(t.h*dp),mn={gap:'Y',mark:'M',cont:'N'}[p.media];
-  return `~SD${String(p.dark).padStart(2,'0')}\n^XA^CI28^MN${mn}^MT${p.method}^PW${W}^LL${H}^LH${Math.round(p.offX*dp)},${Math.round(p.offY*dp)}^FO0,0^GB${W},${H},${dp/2}^FS^FO${dp*3},${dp*3}^A0N,${dp*6},${dp*6}^FDTARJA OK^FS^FO${dp*3},${dp*11}^A0N,${dp*3},${dp*3}^FD${t.w} x ${t.h} mm - ${p.dpi} dpi^FS^XZ\n`}
+  return `~SD${String(p.dark).padStart(2,'0')}\n^XA^CI28^MN${mn}^MT${p.method}^PW${W}^LL${H}^LH${Math.round(p.offX*dp)},${Math.round(p.offY*dp)}^FO0,0^GB${W},${H},${dp/2}^FS^FO${dp*3},${dp*3}^A0N,${dp*6},${dp*6}^FDTARJA ZPL OK^FS^FO${dp*3},${dp*11}^A0N,${dp*3},${dp*3}^FD${t.w} x ${t.h} mm - ${p.dpi} dpi^FS^XZ\n`}
 function pConn(){const p=st.printer,on=conn.state==='on',tt=p.ttype||'printer';
   let h=`<h3>Impressão direta</h3><p class="connst" data-s="${conn.state}">${on?`Tarja Conector ativo neste computador${conn.info&&conn.info.version?' (v'+esc(conn.info.version)+')':''}.`:conn.state==='checking'?'Procurando o Tarja Conector…':'Tarja Conector não encontrado neste computador. Com ele instalado, o botão Imprimir manda a etiqueta direto para a Elgin, sem janela.'}</p>`;
   h+=S('Enviar para','data-pr="ttype"',tt,[['printer','Impressora instalada (USB)'],['tcp','Impressora de rede (IP)']]);
   if(tt==='printer')h+=on?(conn.printers.length?S('Impressora','data-pr="pname"',p.pname||'',[['','— escolha —'],...conn.printers.map(x=>[x.name,x.name+(x.default?' (padrão)':'')])]):'<p class="note">Nenhuma impressora encontrada pelo conector. Confira se a Elgin está instalada no Windows.</p>'):'';
   else h+=`<div class="g2">${F('IP da impressora','data-pr="host"',p.host||'','text','placeholder="192.168.0.50" inputmode="decimal"')}${F('Porta','data-pr="port" data-num="1"',p.port||9100,'number')}</div>`;
   h+=`<div class="row"><button class="btn sm" data-act="cping">Testar conexão</button><button class="btn sm" data-act="ctest">Imprimir etiqueta de teste</button>${C.connectorHelpUrl?`<a class="btn sm linkbtn" href="${esc(C.connectorHelpUrl)}" target="_blank" rel="noopener">Instalar o conector</a>`:''}</div>`;
+  const L=p.lang||'zpl';
+  h+=`<hr><h3>Linguagem da impressora</h3><p class="note">Hoje: <b>${L==='epl'?'EPL (PPLB)':'ZPL (PPLZ)'}</b>. Se aparece "Enviado" mas nada sai, a Elgin está em outra linguagem. Toque nos três testes, um de cada vez: o que sair impresso é a linguagem dela.</p>
+  <div class="row"><button class="btn sm" data-act="tlang" data-lang="zpl">Teste ZPL</button><button class="btn sm" data-act="tlang" data-lang="epl">Teste EPL (PPLB)</button><button class="btn sm" data-act="tlang" data-lang="ppla">Teste PPLA</button></div>
+  <div class="row"><button class="btn sm ${L==='zpl'?'pri':''}" data-act="setlang" data-lang="zpl">Usar ZPL</button><button class="btn sm ${L==='epl'?'pri':''}" data-act="setlang" data-lang="epl">Usar EPL (PPLB)</button></div>
+  <p class="note">Se só o teste PPLA sair, a Elgin está em PPLA: mude a emulação dela para PPLZ ou PPLB no utilitário de configuração da Elgin.</p>`;
   return h}
 /* ---------- início ---------- */
 function demoLabels(){const dpr=devicePixelRatio||1;for(const c of document.querySelectorAll('canvas[data-demo]')){const t=DEF.find(x=>x.id===c.dataset.demo);if(!t)continue;
