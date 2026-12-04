@@ -14,7 +14,7 @@ const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const DIR = __dirname;
 const IS_WIN = process.platform === 'win32';
 
@@ -106,6 +106,32 @@ async function printToPrinter(name, buf, job) {
   } finally { fs.unlink(f, () => {}); }
 }
 
+/* Impressão pelo driver do Windows: cada etiqueta vai como imagem (PNG) no tamanho exato do papel */
+async function printImages(name, images, job) {
+  const printers = await listPrinters(true);
+  if (!printers.some(p => p.name === name)) throw new Error(`Impressora "${name}" não encontrada neste computador`);
+  const files = [], pages = [];
+  try {
+    for (const im of images) {
+      const buf = Buffer.from(String(im.data || ''), 'base64');
+      if (!buf.length || buf.slice(1, 4).toString() !== 'PNG') throw new Error('Imagem inválida');
+      const f = path.join(os.tmpdir(), `tarja-${process.pid}-${Date.now()}-${files.length}.png`); fs.writeFileSync(f, buf); files.push(f);
+      pages.push({ file: f, copies: Math.min(999, Math.max(1, parseInt(im.copies, 10) || 1)),
+        widthMm: Number(im.widthMm) || 105, heightMm: Number(im.heightMm) || 30 });
+    }
+    const manifest = path.join(os.tmpdir(), `tarja-${process.pid}-${Date.now()}.json`);
+    fs.writeFileSync(manifest, JSON.stringify({ printer: name, doc: String(job || 'Tarja').slice(0, 60), pages }));
+    files.push(manifest);
+    if (IS_WIN) {
+      await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-STA',
+        '-File', path.join(DIR, 'print-image.ps1'), '-Manifest', manifest], { timeout: 120000 });
+    } else {
+      for (const pg of pages) await run('lp', ['-d', name, '-n', String(pg.copies), '-o', `media=Custom.${pg.widthMm}x${pg.heightMm}mm`, '-o', 'fit-to-page', pg.file]);
+    }
+    return pages.reduce((a, p) => a + p.copies, 0);
+  } finally { for (const f of files) fs.unlink(f, () => {}); }
+}
+
 const isPrivate = ip => /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(ip) || ip === '::1' || /^f[cd]/i.test(ip);
 function printToTcp(host, port, buf) {
   return new Promise((resolve, reject) => {
@@ -183,6 +209,18 @@ const server = http.createServer(async (req, res) => {
       const where = tg.type === 'tcp' ? `${tg.host}:${tg.port || 9100}` : tg.name;
       log(`Impresso: ${buf.length} bytes → ${where} (${body.job || 'Tarja'}) de ${origin || 'local'}`);
       return send(res, 200, { ok: true, bytes: buf.length, ms: Date.now() - t0 }, origin);
+    }
+    if (req.method === 'POST' && url.pathname === '/print-image') {
+      const chunks = []; let size = 0;
+      for await (const c of req) { size += c.length; if (size > cfg.maxBytes * 3) return send(res, 413, { ok: false, error: 'Etiquetas demais de uma vez' }, origin); chunks.push(c); }
+      let body;
+      try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { return send(res, 400, { ok: false, error: 'Pedido inválido' }, origin); }
+      const tg = (body && body.target) || {}, images = Array.isArray(body && body.images) ? body.images : [];
+      if (!images.length) return send(res, 400, { ok: false, error: 'Nada para imprimir' }, origin);
+      if (tg.type !== 'printer' || !tg.name) return send(res, 400, { ok: false, error: 'Escolha a impressora' }, origin);
+      const t0 = Date.now(), n = await printImages(String(tg.name), images, body.job);
+      log(`Impresso pelo driver: ${n} etiqueta(s) → ${tg.name} (${body.job || 'Tarja'}) de ${origin || 'local'}`);
+      return send(res, 200, { ok: true, labels: n, ms: Date.now() - t0 }, origin);
     }
     send(res, 404, { ok: false, error: 'Não encontrado' }, origin);
   } catch (e) {

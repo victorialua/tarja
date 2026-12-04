@@ -21,6 +21,7 @@ for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":9123" ^| findstr LISTENING'
 
 copy /y "%~dp0tarja-conector.js" "%DEST%\" >nul
 copy /y "%~dp0raw-print.ps1" "%DEST%\" >nul
+copy /y "%~dp0print-image.ps1" "%DEST%\" >nul
 copy /y "%~dp0iniciar-oculto.vbs" "%DEST%\" >nul
 if not exist "%DEST%\config.json" copy /y "%~dp0config.json" "%DEST%\" >nul
 copy /y "%~dp0iniciar-oculto.vbs" "%STARTUP%\TarjaConector.vbs" >nul

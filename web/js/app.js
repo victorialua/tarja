@@ -110,7 +110,7 @@ padrao('off','Desconto % (de/por)',{lLabel:'DE',lPrice:'{{preco}}',strike:true,r
  {t:'text',x:6,y:136,w:88,h:6,s:4.6,wt:700,text:'PESO {{peso}}'}]}
 ];
 for(const t of DEF)t.els.forEach(e=>{if(!e.g){const m=/\{\{(\w+)\}\}/.exec(e.text||'');const f=m&&t.fields.find(x=>x.k===m[1]);e.g=f?f.l:e.t==='box'?'Quadro':e.t==='line'?'Linha':TYPES[e.t]}});
-const PRN_DEF={lang:'zpl',dpi:203,media:'gap',gap:3,method:'D',dark:15,speed:3,rot:0,offX:0,offY:0,copies:1,acs:false};
+const PRN_DEF={mode:'driver',lang:'zpl',dpi:203,media:'gap',gap:3,method:'D',dark:15,speed:3,rot:0,offX:0,offY:0,copies:1,acs:false};
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 const C=window.TARJA_CONFIG||{};
@@ -445,7 +445,7 @@ root.addEventListener('input',e=>{const g=e.target,t=T(),d=g.dataset;
   else if(d.auto){t.data[d.auto+'__auto']=g.checked;renderPanel();drawStage()}
   else if(d.p){const el=t.els[sel];if(el){el[d.p]=val;drawStage();if(d.p==='text'){const b=panel.querySelector(`.els [data-i="${sel}"]`);if(b)b.textContent=(el.g||TYPES[el.t])+' · '+TYPES[el.t]+' · '+g.value}}}
   else if(d.L){if(d.L==='name')t.name=g.value;else if(val>0)t[d.L]=val;drawStage();renderTplsSoon()}
-  else if(d.pr){st.printer[d.pr]=val;if(d.pr==='dark'||d.pr==='dpi'||d.pr==='ttype')renderPanel();paintConn();drawStage()}
+  else if(d.pr){st.printer[d.pr]=val;if(d.pr==='dark'||d.pr==='dpi'||d.pr==='ttype'||d.pr==='mode')renderPanel();paintConn();drawStage()}
   else if(g.id==='batch'){st.batch=g.value;clearTimeout(root._lt);root._lt=setTimeout(()=>{const a=document.activeElement,pos=a&&a.id==='batch'?[a.selectionStart,a.selectionEnd,a.scrollTop]:null;renderPanel();if(pos){const b=$('#batch');b.focus();b.setSelectionRange(pos[0],pos[1]);b.scrollTop=pos[2]}},700)}
   else if(g.id==='useBatch')st.useBatch=g.checked;
   else if(g.id==='svq'){const q=g.value.toLowerCase().trim();for(const r of document.querySelectorAll('.svc'))r.style.display=!q||r.dataset.name.includes(q)?'':'none';return}
@@ -474,9 +474,9 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)r
   else if(a==='svall'){st.saved.forEach(x=>pick.add(x.id))}
   else if(a==='svnone'){pick.clear()}
   else if(a==='svprint'){const js=savedJobs();if(!js.length)return toast('Marque pelo menos uma etiqueta');
-    directPrint(printOf(js),'Tarja - '+js.length+' etiquetas').then(ok=>{if(ok){const now=Date.now();st.saved.forEach(x=>{if(pick.has(x.id))x.printedAt=now});save()}});return}
+    sendJobs(js,'Tarja - '+js.length+' etiquetas').then(ok=>{if(ok){const now=Date.now();st.saved.forEach(x=>{if(pick.has(x.id))x.printedAt=now});save()}});return}
   else if(a==='cping'){connPing(true);return}
-  else if(a==='ctest'){directPrint(st.printer.lang==='epl'?testEpl():testZpl(),'Tarja - teste');return}
+  else if(a==='ctest'){if(useDriver())sendJobs([{...jobs()[0],q:1}],'Tarja - teste');else directPrint(st.printer.lang==='epl'?testEpl():testZpl(),'Tarja - teste');return}
   else if(a==='tlang'){const L=b.dataset.lang;directPrint(L==='zpl'?testZpl():L==='epl'?testEpl():testPpla(),'Tarja - teste '+L).then(ok=>{if(ok)toast('Teste '+L.toUpperCase()+' enviado. Se sair impresso, escolha essa linguagem.')});return}
   else if(a==='setlang'){st.printer.lang=b.dataset.lang;save();renderPanel();toast('Linguagem: '+(st.printer.lang==='epl'?'EPL (PPLB)':'ZPL (PPLZ)'));return}
   else if(a==='svpdf'||a==='svzpl'){const js=savedJobs();if(!js.length)return toast('Marque pelo menos uma etiqueta');
@@ -489,14 +489,14 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)r
   else if(a==='sample'){const keys=[...new Set([...t.fields.filter(f=>!f.auto).map(f=>f.k),...usedKeys(t).filter(k=>!t.fields.some(f=>f.k===k&&f.auto))])];
     st.batch=keys.concat('qtd').join(';')+'\n'+keys.map(k=>String(t.data[k]??'').replace(/;/g,',')).concat('1').join(';');renderPanel();save();return}
   else if(a==='lprint'||a==='lpdf'||a==='lzpl'){const rows=parseCSV(st.batch);if(!rows.length)return toast('Cole a planilha primeiro');const js=rows.map(r=>({t,v:values(t,r.data),q:r.q}));
-    if(a==='lprint'){directPrint(printOf(js),'Tarja - lote '+rows.length);return}return a==='lpdf'?saveFile(fname('pdf').replace('.pdf','-lote.pdf'),pdfOf(js)):saveFile(fname('zpl.txt').replace('.zpl.txt','-lote-zpl.txt'),zplOf(js))}
+    if(a==='lprint'){sendJobs(js,'Tarja - lote '+rows.length);return}return a==='lpdf'?saveFile(fname('pdf').replace('.pdf','-lote.pdf'),pdfOf(js)):saveFile(fname('zpl.txt').replace('.zpl.txt','-lote-zpl.txt'),zplOf(js))}
   renderPanel();if(CRIAR.includes(st.tab))drawStage();renderTplsSoon();save()});
 }
 const autoSave=printed=>{if(!st.useBatch){const sv=storeSaved('',false,true);if(printed)sv.printedAt=Date.now();save();if(st.tab==='salvas')renderPanel()}};
 $('#bSave').addEventListener('click',()=>{const sv=storeSaved('',false);toast('Salva em Salvas: '+sv.name)});
 const setQ=n=>{st.printer.copies=Math.min(999,Math.max(1,n|0));$('#copies').value=st.printer.copies;save()};
 $('#qMinus').addEventListener('click',()=>setQ(st.printer.copies-1));$('#qPlus').addEventListener('click',()=>setQ(st.printer.copies+1));
-$('#bPrint').addEventListener('click',async()=>{const b=$('#bPrint');b.disabled=true;try{if(await directPrint(printAll(),fname('zpl')))autoSave(true)}finally{b.disabled=false}});
+$('#bPrint').addEventListener('click',async()=>{const b=$('#bPrint');b.disabled=true;try{if(await sendJobs(jobs(),fname('zpl')))autoSave(true)}finally{b.disabled=false}});
 $('#bPdf').addEventListener('click',()=>{saveFile(fname('pdf'),pdfOf(jobs()));autoSave()});
 $('#bZpl').addEventListener('click',()=>{saveFile(fname('zpl.txt').replace('.zpl.txt','-zpl.txt'),zplAll());autoSave()});
 $('#bCopy').addEventListener('click',async()=>{const z=zplAll();autoSave();try{await navigator.clipboard.writeText(z);toast('ZPL copiado ('+Math.round(z.length/1024)+' KB)')}catch(e){st.tab='prn';renderPanel();const ta=$('#zpl');ta.focus();ta.select();toast('Selecionei o ZPL na aba Impressora — copie de lá')}});
@@ -522,6 +522,20 @@ function paintConn(){const c=$('#prnChip');if(!c)return;const tg=target();c.data
   c.textContent=conn.state==='on'?((tg.name||tg.host)?`${tg.name||tg.host+':'+tg.port} · pronta`:'Conector ativo · escolha a impressora'):conn.state==='checking'?'Procurando impressora…':'Impressão direta desligada'}
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const verOk=(v,min)=>{const a=String(v||'0').split('.').map(Number),b=min.split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)!==b[i])return (a[i]||0)>b[i]}return true};
+const useDriver=()=>st.printer.ttype!=='tcp'&&st.printer.mode!=='raw';
+function pngOf(r){const c=document.createElement('canvas');c.width=r.W;c.height=r.H;const x=c.getContext('2d'),im=x.createImageData(r.W,r.H);
+  for(let i=0;i<r.W*r.H;i++){const v=r.bl[i]?0:255;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}x.putImageData(im,0,0);
+  return new Promise(res=>c.toBlob(b=>b.arrayBuffer().then(a=>res(b64(new Uint8Array(a)))),'image/png'))}
+async function imagesOf(js){const rot=+st.printer.rot%180!==0,out=[];
+  for(const j of js){const r=raster(j.t,j.v);out.push({data:await pngOf(r),copies:j.q,widthMm:rot?j.t.h:j.t.w,heightMm:rot?j.t.w:j.t.h,dpi:+st.printer.dpi})}return out}
+/* imprime uma lista de etiquetas: pelo driver do Windows (imagem) ou direto (ZPL/EPL) */
+async function sendJobs(js,job){if(!useDriver())return directPrint(printOf(js),job);
+  if(conn.state!=='on')await connPing();
+  if(conn.state!=='on'){toast('Tarja Conector não encontrado. Abra a aba Impressora para instalar ou use o PDF.');st.tab='prn';renderPanel();return false}
+  const tg=target();if(!tg.name){toast('Escolha a impressora na aba Impressora');st.tab='prn';renderPanel();return false}
+  if(!verOk(conn.info&&conn.info.version,'1.2.0')){toast('Atualize o Tarja Conector para imprimir pelo driver (rode o instalar.bat novo).');st.tab='prn';renderPanel();return false}
+  try{const images=await imagesOf(js);await cfetch('/print-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:tg,images,job:job||'Tarja'})},120000);toast('Enviado para '+tg.name);return true}
+  catch(e){toast('Não imprimiu: '+e.message);return false}}
 async function directPrint(zpl,job){if(conn.state!=='on')await connPing();
   if(conn.state!=='on'){toast('Tarja Conector não encontrado. Abra a aba Impressora para instalar ou use o PDF.');st.tab='prn';renderPanel();return false}
   const tg=target();if(tg.type==='printer'&&!tg.name||tg.type==='tcp'&&!tg.host){toast('Escolha a impressora na aba Impressora');st.tab='prn';renderPanel();return false}
@@ -541,6 +555,9 @@ function pConn(){const p=st.printer,on=conn.state==='on',tt=p.ttype||'printer';
   else h+=`<div class="g2">${F('IP da impressora','data-pr="host"',p.host||'','text','placeholder="192.168.0.50" inputmode="decimal"')}${F('Porta','data-pr="port" data-num="1"',p.port||9100,'number')}</div>`;
   h+=`<div class="row"><button class="btn sm" data-act="cping">Testar conexão</button><button class="btn sm" data-act="ctest">Imprimir etiqueta de teste</button>${C.connectorHelpUrl?`<a class="btn sm linkbtn" href="${esc(C.connectorHelpUrl)}" target="_blank" rel="noopener">Instalar o conector</a>`:''}</div>`;
   const L=p.lang||'zpl';
+  if(tt==='printer')h+=`<hr><h3>Forma de envio</h3>${S('Como mandar a etiqueta','data-pr="mode"',p.mode||'driver',[['driver','Pelo driver do Windows (recomendado)'],['raw','Direto em ZPL/EPL (avançado)']])}
+  <p class="note">${(p.mode||'driver')==='driver'?'O driver da Elgin recebe a etiqueta como imagem no tamanho exato, como a página de teste do Windows. Velocidade e temperatura seguem as Preferências de impressão do driver.':'Manda comandos da impressora sem passar pelo driver. Use só se a Elgin aceitar a linguagem escolhida abaixo.'}</p>`;
+  if(tt==='printer'&&(p.mode||'driver')==='driver')return h;
   h+=`<hr><h3>Linguagem da impressora</h3><p class="note">Hoje: <b>${L==='epl'?'EPL (PPLB)':'ZPL (PPLZ)'}</b>. Se aparece "Enviado" mas nada sai, a Elgin está em outra linguagem. Toque nos três testes, um de cada vez: o que sair impresso é a linguagem dela.</p>
   <div class="row"><button class="btn sm" data-act="tlang" data-lang="zpl">Teste ZPL</button><button class="btn sm" data-act="tlang" data-lang="epl">Teste EPL (PPLB)</button><button class="btn sm" data-act="tlang" data-lang="ppla">Teste PPLA</button></div>
   <div class="row"><button class="btn sm ${L==='zpl'?'pri':''}" data-act="setlang" data-lang="zpl">Usar ZPL</button><button class="btn sm ${L==='epl'?'pri':''}" data-act="setlang" data-lang="epl">Usar EPL (PPLB)</button></div>
